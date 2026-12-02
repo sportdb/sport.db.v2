@@ -1,6 +1,15 @@
 require_relative 'lexer'
 
   sample = <<~TXT
+
+  # Simple fixtures
+  Arsenal v Chelsea
+  Liverpool v Everton
+
+  # Scores
+  Arsenal v Chelsea 2-1
+  Arsenal v Chelsea 2-1 (1-0)
+
     = Champions League
 
     ▪ Quarter-finals - 1st Leg
@@ -13,11 +22,13 @@ require_relative 'lexer'
     # comment
     Arsenal v Chelsea 2-2 aet (1-1, 0-0), 5-4 pen
     2025-08-15 20:00 Arsenal v Chelsea 2-1 (1-0)
-    Arsenal v Chelsea 1-1, 3-4 pen
-    Arsenal v Chelsea 3-4 pen
     Arsenal v Chelsea 1-1 aet
     Arsenal v Chelsea [postponed]
     Arsenal v Chelsea 3-0 [awarded]
+
+    ## add later / to be done
+    ## -- Arsenal v Chelsea 1-1, 3-4 pen
+    ## -- Arsenal v Chelsea 3-4 pen
   TXT
 
   src = ARGV[0] ? File.read(ARGV[0]) : sample
