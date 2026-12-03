@@ -21,7 +21,7 @@
 #   :TEAM   name
 #   :VS
 #   :SCORE
-#   :SCORE_FULL    Score struct - the *whole* score (result, aet, FT, HT, pen)
+#   :SCORE_FULL    Score struct - the *whole* score (ET, FT, HT, PEN)
 #   :STATUS   text
 #   :GEO  ["Camp Nou", "Barcelona"]
 #   :END
@@ -33,21 +33,56 @@
 require 'strscan'
 
 class NanoLexer
-  Token = Struct.new(:type, :value, :line, :col) do
+
+
+  Token = Struct.new(:type,
+                     :value,
+                     :line,
+                     :col,
+                     keyword_init: true ) do
     def to_s
       value.nil? ? type.to_s : "#{type}(#{value.inspect})"
     end
   end
 
 
+  Diag = Struct.new(:msg,
+                    :line,
+                    :col,
+                    keyword_init: true ) do
+    def to_s
+      "line #{line}, col #{col}: #{msg}"
+    end
+  end
+
+
+
  def initialize(txt)
     @txt = txt
   end
 
-  def emit(type, value = nil)
-    @tokens << Token.new(type, value, @lineno, nil)  ## @ss.pos + 1)
+
+  def emit(type, value=nil, col=1)
+    @tokens << Token.new(type:  type,
+                         value: value,
+                         line:  @lineno,
+                         col:   col)
   end
 
+  def error(msg, line:, col:)
+    @errors << Diag.new( msg:  msg,
+                         line: line,
+                         col:  col )
+  end
+
+
+=begin
+  class Error < StandardError; end
+
+def error(msg)
+    raise Error, "line #{@lineno}, col #{@ss.pos + 1}: #{msg} in #{@ss.string.inspect}"
+  end
+=end
 
 ###
 ## check for headings
@@ -62,9 +97,9 @@ class NanoLexer
 
 HEADING_RE = %r{   \A
                            [ ]*  ## ignore leading spaces (if any)
-                         (?<heading_marker> ={1,6} )
+                         (?<marker> ={1,6} )
                            [ ]*
-                            (?<heading>
+                            (?<text>
                                [^= ]    ## must start with non-space char - why? why not?
                                [^=]*?   ## note - use non-greedy
                             )
@@ -88,12 +123,12 @@ HEADING_RE = %r{   \A
 
 ROUND_HEADER_RE = %r{   \A
                            [ ]*  ## ignore leading spaces (if any)
-                         (?<round_marker>
-                               [▪]{1,3}     ## BLACK SMALL SQUARE e.g. ▪,▪▪,▪▪▪
+                         (?<marker>
+                               [▪]     ## BLACK SMALL SQUARE e.g. ▪
                           )
                            [ ]+
-                            (?<round>
-                               ## must start with letter - why? why not?
+                            (?<text>
+                               ## must start with char (non-space) - why? why not?
                                ###   1st round
                                ##  allow numbers e.g. Group A - 1
                                ##
@@ -110,16 +145,66 @@ ROUND_HEADER_RE = %r{   \A
                        }x
 
 
- DATE_RE   =  %r{ \d{4}-\d{2}-\d{2} }x
+ DATE_RE   =  %r{(?<date>
+                   (?<year>\d{4})
+                     -
+                   (?<month>\d{1,2})
+                     -
+                   (?<day>\d{1,2})
+                 )}x
+
+
+def _build_date( m )
+             m = m.named_captures.transform_keys(&:to_sym)
+
+            date = {}
+         ## map month names
+         ## note - allow any/upcase JULY/JUL etc. thus ALWAYS downcase for lookup
+            date[:y]  = m[:year].to_i(10)  if m[:year]
+            ## check - use y too for two-digit year or keep separate - why? why not?
+            date[:yy] = m[:yy].to_i(10)    if m[:yy]    ## two digit year (e.g. 25 or 78 etc.)
+            date[:m] = m[:month].to_i(10)  if m[:month]
+##            date[:m] = MONTH_MAP[ m[:month_name].downcase ]   if m[:month_name]
+            date[:d]  = m[:day].to_i(10)   if m[:day]
+##            date[:wday] = DAY_MAP[ m[:day_name].downcase ]   if m[:day_name]
+
+            date
+end
+
 
  DATE_HEADER_RE = %r{ \A
                          [ ]*
-                          (?<date> #{DATE_RE} )
+                           #{DATE_RE}
                          [ ]*  ## ignore trailing spaces (if any)
                       \z
                       }x
 
- TIME_RE   =  %r{ \d{1,2}:\d{2} }x
+
+ TIME_RE   =  %r{(?<time>
+                    (?<hour>\d{1,2})
+                      :
+                    (?<minute>\d{2})
+                )}x
+
+def _build_time( m )
+             m = m.named_captures.transform_keys(&:to_sym)
+
+             time = {}
+
+              hour     = m[:hour].to_i(10)  ## allow 08/07/etc.
+              minute   = m[:minute].to_i(10)
+
+              ##   check if 24:00 possible? or only 0:00 (23:59)
+              unless (hour   >=0 && hour   <=23) &&
+                     (minute >=0 && minute <=59)
+                 raise ArgumentError, "parse error - time >#{m[:time]}< out-of-range"
+              end
+
+              time[:h] = hour
+              time[:m] = minute
+
+              time
+end
 
 
  SPACES_RE =    %r{ [ ]+ }x
@@ -144,8 +229,28 @@ ROUND_HEADER_RE = %r{   \A
               }x
 
 
-SCORE_BASIC_RE = %r{  \d{1,2}-\d{1,2}
+
+SCORE_BASIC_RE = %r{
+                         (?<score1>\d{1,2}) - (?<score2>\d{1,2})
                     }x
+
+
+def _build_score( m )
+                 m = m.named_captures.transform_keys(&:to_sym)
+
+            ##  note - score is "generic"
+            ##      might be full-time (ft) or
+            ##         after extra-time (aet) or such
+            ##         or even undecided/unknown
+            ##    thus, use score1/score2 and NOT ft1/ft2
+            ##      thus, use (simply an) array e.g. [1,2]
+            ##           and NOT hash (table) e.g. { ft: [1,2] } !!!
+
+            score  = [m[:score1].to_i(10),
+                      m[:score2].to_i(10)]
+
+           score
+end
 
 
   # Everything the nano format can say about a result, in one value:
@@ -154,36 +259,83 @@ SCORE_BASIC_RE = %r{  \d{1,2}-\d{1,2}
   #   ft    - full-time score  [h, a] or nil
   #   ht    - half-time score  [h, a] or nil
   #   pen   - penalty shootout [h, a] or nil
-  ## Score = Struct.new(:score, :aet, :ft, :ht, :pen, keyword_init: true)
-  ##
-  ## TODO - add build_score (struct from regex match)
 
 
+ # e.g. p., p, pen, pen., etc.
+ P_EN  =  %r{
+                pens | pen\.? | p\.?
+             }ix
+
+  ## fix - change ET_EN  to AET_EN!!! - why? why not?
+  ##   check - allow Aet too - why? why not?
+  ##              or A.e.t ??
+  # note: make last . optional (e.g a.e.t) allowed too
+  ET_EN =   %r{
+                 aet | a\.e\.t\.?
+              }ix
+  # AET_EN = ET_EN
+
+  ## e.g. 2-1 (1-1)
+  SCORE__FT_HT__RE = %r{
+                (?<ft1>\d{1,2}) - (?<ft2>\d{1,2})
+                   [ ]* \( [ ]*
+                (?<ht1>\d{1,2}) - (?<ht2>\d{1,2})
+                   [ ]* \)
+             }ix
+
+##  2-2 aet
+##  2-2 aet (1-1, 0-0)
+##  2-2 aet (1-1)
 ##
+##  2-2 aet, 5-4 pen
 ##  2-2 aet (1-1, 0-0), 5-4 pen
-SCORE_FULL_RE = %r{    (
-                            \d{1,2}-\d{1,2} [ ]* \( \d{1,2}-\d{1,2}  \)
-                       )
-                       |
-                       (
-                            \d{1,2}-\d{1,2} [ ]*  aet
+##  2-2 aet (1-1), 5-4 pen
+
+SCORE__ET__RE = %r{
+                            (?<et1>\d{1,2}) - (?<et2>\d{1,2}) [ ]*  #{ET_EN}
                              (?:
                                  [ ]*
-                                 \( \d{1,2}-\d{1,2}
-                                     (?:[ ]*,[ ]* \d{1,2}-\d{1,2})?
+                                 \( (?<ft1>\d{1,2}) - (?<ft2>\d{1,2})
+                                     (?: [ ]*,[ ]*
+                                         (?<ht1>\d{1,2}) - (?<ht2>\d{1,2})
+                                      )?
                                  \)
                              )?
                              (?:
-                                  [ ]*,[ ]* \d{1,2}-\d{1,2} [ ]*  pen
+                                  [ ]*,[ ]*
+                                  (?<p1>\d{1,2}) - (?<p2>\d{1,2}) [ ]* #{P_EN}
                              )?
-                       )
+                  }ix
 
-                  }x
+
+
+SCORE_FULL_RE =  Regexp.union(
+  SCORE__ET__RE,
+  SCORE__FT_HT__RE
+)
+
+def _build_score_full( m )
+             m = m.named_captures.transform_keys(&:to_sym)
+
+              score = {}
+              score[:p] = [m[:p1].to_i(10),
+                           m[:p2].to_i(10)]  if m[:p1] && m[:p2]
+              score[:et] = [m[:et1].to_i(10),
+                            m[:et2].to_i(10)]  if m[:et1] && m[:et2]
+              score[:ft] = [m[:ft1].to_i(10),
+                            m[:ft2].to_i(10)]  if m[:ft1] && m[:ft2]
+              score[:ht] = [m[:ht1].to_i(10),
+                            m[:ht2].to_i(10)]  if m[:ht1] && m[:ht2]
+
+              score
+end
+
+
 
 
   STATUS_RE = %r{
                  \[
-                    [^\]]*
+                     (?<text> [^\]]*)
                  \]
                }x
 
@@ -196,13 +348,26 @@ SCORE_FULL_RE = %r{    (
                  }x
 
   GEO_NAMES_RE = %r{  @ [ ]+
-                        #{GEO_NAME_RE}
-                       (?: [ ]*,[ ]*
+                        (?<text>
                           #{GEO_NAME_RE}
-                        )*
+                           (?: [ ]*,[ ]*
+                             #{GEO_NAME_RE}
+                           )*
+                         )
                     }x
 
+def _build_geo( m )
+             m = m.named_captures.transform_keys(&:to_sym)
 
+             m[:text].split(',').map {|name| name.strip}
+end
+
+
+
+
+
+
+ attr_reader :tokens, :errors
 
 def tokenize
     @tokens = []
@@ -234,21 +399,19 @@ def tokenize
                             /x, '' )
 
 
-        ######
-        ### special case for empty line (aka BLANK)
         if line.empty?
-           emit :BLANK
+           emit :BLANK      # special case for empty line (aka BLANK)
         elsif (m = HEADING_RE.match(line))
            ## note - derive heading level from no of (leading) markers
            ##             e.g. = is 1, == is 2, == is 3, etc.
-           heading_level = m[:heading_marker].size
-           emit :"H#{heading_level}", m[:heading]
+           heading_level = m[:marker].size
+           emit :"H#{heading_level}", m[:text], m.begin(:marker)+1
         elsif (m = ROUND_HEADER_RE.match(line))
-           round_level = m[:round_marker].size
-           ## use R1, R2, R3 - why? why not?
-           emit :ROUND_HEADER, m[:round]
+           round_level = m[:marker].size
+           ## use R1, R2, R3 later when supporting levels - why? why not?
+           emit :ROUND_HEADER, m[:text], m.begin(:marker)+1
        elsif (m = DATE_HEADER_RE.match(line))  # stand-alone date header/line
-           emit :DATE_HEADER, m[:date]
+           emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
         else
             lex_match( line )
         end
@@ -266,64 +429,77 @@ def lex_match( line )
 
     @ss.skip(SPACES_RE)
 
-    if @ss.check(DATE_RE)
-      emit :DATE, @ss.scan(DATE_RE)
+    col = @ss.pos+1
+    if @ss.scan(DATE_RE)
+      emit :DATE, _build_date( @ss ), col
       @ss.skip(SPACES_RE)
     end
 
-    if @ss.check(TIME_RE)
-      emit :TIME, @ss.scan(TIME_RE)
+    col = @ss.pos+1
+    if @ss.scan(TIME_RE)
+      emit :TIME, _build_time( @ss ), col
       @ss.skip(SPACES_RE)
     end
 
-    home = @ss.scan(HOME_RE) or error("expected home team in match line")
-    emit :TEAM, home
-    @ss.skip(SPACES_RE)
 
-    @ss.skip( /v/ ) or error("expected 'v' in match line")
-    emit :VS
-    @ss.skip(SPACES_RE)
+    col = @ss.pos+1
+    if home=@ss.scan(HOME_RE)
+      emit :TEAM, home, col
+    else
+      error( "expected home team in match line", line: @lineno, col: col )
+      return
+    end
 
-    away = @ss.scan(AWAY_RE) or error("expected away team in match line")
-    emit :TEAM, away
-    @ss.skip(SPACES_RE)
+    col = @ss.pos+1
+    if @ss.skip( %r{ [ ]+
+                       v
+                      [ ]+
+                  }x )
+      emit :VS, nil, col
+    else
+       error( "expected '_v_' in match line", line: @lineno, col: col )
+       return
+    end
+
+    col = @ss.pos+1
+    if away=@ss.scan(AWAY_RE)
+      emit :TEAM, away, col
+      @ss.skip(SPACES_RE)
+    else
+      error( "expected away team in match line", line: @lineno, col: col )
+      return
+    end
 
 
 
-    if score = @ss.scan(SCORE_FULL_RE)
-        emit :SCORE_FULL, score
+    col = @ss.pos+1
+    if @ss.scan(SCORE_FULL_RE)
+        emit :SCORE_FULL, _build_score_full(@ss), col
         @ss.skip(SPACES_RE)
-    elsif score = @ss.scan(SCORE_BASIC_RE)
-        emit :SCORE, score
+    elsif @ss.scan(SCORE_BASIC_RE)
+        emit :SCORE, _build_score(@ss), col
         @ss.skip(SPACES_RE)
     end
 
-    if geo = @ss.scan(GEO_NAMES_RE)
-        emit :GEO, geo
+    col = @ss.pos+1
+    if @ss.scan(GEO_NAMES_RE)
+        emit :GEO, _build_geo(@ss), col
         @ss.skip(SPACES_RE)
     end
 
-    if status = @ss.scan(STATUS_RE)
-        emit :STATUS, status
+    col = @ss.pos+1
+    if @ss.scan(STATUS_RE)
+        emit :STATUS, @ss[:text], col
         @ss.skip(SPACES_RE)
     end
+
 
     if @ss.eos?
-       emit :END
+       emit :END, nil, @ss.pos+1
     else
-        error("unexpected rest #{@ss.rest.inspect} in match line")
+        error( "unexpected rest #{@ss.rest.inspect} in match line", line: @lineno, col: @ss.pos+1 )
     end
   end
-
-
-
-  class Error < StandardError; end
-
-  def error(msg)
-    raise Error, "line #{@lineno}, col #{@ss.pos + 1}: #{msg} in #{@ss.string.inspect}"
-  end
-
-
 
 
 end  ## class NanoLexer
