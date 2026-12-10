@@ -8,6 +8,8 @@
 require 'strscan'
 
 require_relative 'token'
+require_relative 'token-date--names'
+require_relative 'token-date'
 require_relative 'token-score'
 
 

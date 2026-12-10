@@ -38,7 +38,8 @@ module Nano
     def to_s
       [date&.iso8601, time, "#{team1} v #{team2}", score&.to_s,
        (geo ? "@ #{geo.join(', ')}" : nil),
-       (status ? "[#{status}]" : nil)].compact.join('  ')
+       (status ? "[#{status}]" : nil),
+       (round ? "▪ #{round}" :nil)].compact.join('  ')
     end
   end
 
@@ -185,7 +186,7 @@ class Parser
 
 
 
-  def _build_date( tok )
+  def _build_date_v0( tok )
     h = tok.value      # { y:, m:, d: }
 
     if Date.valid_date?( h[:y], h[:m], h[:d] )
@@ -195,6 +196,57 @@ class Parser
       nil
     end
   end
+
+
+### check - rename last_year to running_last_year to make intent clearer - why? why not?
+##
+##  todo - add start_year flag  (only if flag true - update/enable start_year machinery!!)
+  def _build_date( tok )
+
+    h = tok.value      # { y:, m:, d: }
+
+    m  = h[:m]
+    d  = h[:d]
+    y  = h[:y]
+    ## yy = h[:yy]
+    wday = h[:wday]
+
+
+    if m.nil? || d.nil?
+      puts "[debug] !! ERROR - _build_date required month or day missing:"
+      pp [m,d,y,yy,wday,start]
+      exit 1
+    end
+
+
+    if y.nil?   ## try to calculate year
+      if @last_year   ## use new formula
+         y = @last_year
+      else
+         puts "!! ERROR - _build_date - year expected for (first) date; cannot infer/guess; sorry"
+         exit 1
+      end
+    else
+      ### note - reset @start to new date
+      ##            use @last_year
+        @last_year = y
+        puts "  [debug] _build_date - set running last_year to #{y}"
+    end
+
+
+      ### todo/fix
+      ###  check/validate  wday here too if present - why? why not?
+
+      if Date.valid_date?( y, m, d )
+         Date.new( y, m, d )
+      else
+        error( "invalid date #{format('%04d-%02d-%02d', y, m, d)}", tok )
+        nil
+      end
+  end
+
+
+
 
 
 

@@ -64,68 +64,6 @@ ROUND_HEADER_RE = %r{   \A
                        }x
 
 
- DATE_RE   =  %r{(?<date>
-                   (?<year>\d{4})
-                     -
-                   (?<month>\d{1,2})
-                     -
-                   (?<day>\d{1,2})
-                 )}x
-
-
-def _build_date( m )
-             m = m.named_captures.transform_keys(&:to_sym)
-
-            date = {}
-         ## map month names
-         ## note - allow any/upcase JULY/JUL etc. thus ALWAYS downcase for lookup
-            date[:y]  = m[:year].to_i(10)  if m[:year]
-            ## check - use y too for two-digit year or keep separate - why? why not?
-            date[:yy] = m[:yy].to_i(10)    if m[:yy]    ## two digit year (e.g. 25 or 78 etc.)
-            date[:m] = m[:month].to_i(10)  if m[:month]
-##            date[:m] = MONTH_MAP[ m[:month_name].downcase ]   if m[:month_name]
-            date[:d]  = m[:day].to_i(10)   if m[:day]
-##            date[:wday] = DAY_MAP[ m[:day_name].downcase ]   if m[:day_name]
-
-            date
-end
-
-
- DATE_HEADER_RE = %r{ \A
-                         [ ]*
-                           #{DATE_RE}
-                         [ ]*  ## ignore trailing spaces (if any)
-                      \z
-                      }x
-
-
- TIME_RE   =  %r{(?<time>
-                    (?<hour>\d{1,2})
-                      :
-                    (?<minute>\d{2})
-                )}x
-
-def _build_time( m )
-             m = m.named_captures.transform_keys(&:to_sym)
-
-             time = {}
-
-              hour     = m[:hour].to_i(10)  ## allow 08/07/etc.
-              minute   = m[:minute].to_i(10)
-
-              ##   check if 24:00 possible? or only 0:00 (23:59)
-              unless (hour   >=0 && hour   <=23) &&
-                     (minute >=0 && minute <=59)
-                 raise ArgumentError, "parse error - time >#{m[:time]}< out-of-range"
-              end
-
-              time[:h] = hour
-              time[:m] = minute
-
-              time
-end
-
-
  SPACES_RE =    %r{ [ ]+ }x
 
 
