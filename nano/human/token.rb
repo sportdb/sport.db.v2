@@ -1,5 +1,6 @@
 
-class NanoLexer
+module Nano
+class Lexer
 
 
 ###
@@ -178,4 +179,5 @@ def _build_geo( m )
 end
 
 
-end # class NanoLexer
+end # class Lexer
+end # module Nano

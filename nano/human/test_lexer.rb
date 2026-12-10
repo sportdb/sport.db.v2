@@ -4,7 +4,7 @@ require_relative 'lexer'
 class TestNanoLexer < Minitest::Test
 
   def lex( txt )
-    lexer = NanoLexer.new( txt )
+    lexer = Nano::Lexer.new( txt )
     [lexer.tokenize, lexer.errors]
   end
 

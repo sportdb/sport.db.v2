@@ -1,5 +1,6 @@
 
-class NanoLexer
+module Nano
+class Lexer
 
 ###
 #  score notation/format   (football.txt, nano edition)
@@ -68,17 +69,19 @@ SCORE__ET__RE = %r{
 
   ## e.g. 2-1 (1-1)
   ##  or  2-2 (1-1), 4-3 pen
-  SCORE__FT_HT__RE = %r{
-                #{SCORE_FT} [ ]* \( [ ]* #{SCORE_HT} [ ]* \)
-                  (?: [ ]*,[ ]* #{SCORE_P} )?
-             }ix
-
+  ##  -or-
    ### special case (i)  - full time with penalties
     ##          2-2, 3-4 pen.
-    SCORE__FT_P__RE = %r{
-              #{SCORE_FT}
-              [ ]*,[ ]* #{SCORE_P}
-        }x
+  SCORE__FT__RE = %r{
+                #{SCORE_FT}
+                 (?:
+                   [ ]* \( [ ]* #{SCORE_HT} [ ]* \)
+                    (?: [ ]*,[ ]* #{SCORE_P} )?
+                      |
+                    [ ]*,[ ]* #{SCORE_P}
+                 )
+             }ix
+
 
     ##  note: allow SPECIAL with penalty only
     ##      3-4 pen.  or 3-4p etc.
@@ -90,8 +93,7 @@ SCORE__ET__RE = %r{
 
 SCORE_FULL_RE =  Regexp.union(
   SCORE__ET__RE,
-  SCORE__FT_HT__RE,
-  SCORE__FT_P__RE,
+  SCORE__FT__RE,
   SCORE__P__RE
 )
 
@@ -122,9 +124,8 @@ end
 #                    1-2[awarded]  -- possible? require space - why? why not?
 
 SCORE_BASIC_RE = %r{
-
                     (?: (?<score1>\d{1,2}) - (?<score2>\d{1,2})  )
-                            (?!\p{Word})
+                            (?= [ ]|$)
                     }x
 
 
@@ -147,4 +148,5 @@ def _build_score( m )
 end
 
 
-end # class NanoLexer
+end  # class Lexer
+end  # module Nano

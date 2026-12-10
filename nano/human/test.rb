@@ -1,63 +1,13 @@
+require 'cocos'
+
+
 require_relative 'lexer'
 
-  sample = <<~TXT
-
-  # Simple fixtures
-  Arsenal v Chelsea
-  Liverpool v Everton
-
-  # Scores
-  Arsenal v Chelsea 2-1
-  Arsenal v Chelsea 2-1 (1-0)
-
-    = Champions League
-
-    ▪ Quarter-finals - 1st Leg
-    2024-04-01
-      20:45   FC Barcelona        v Atlético Madrid    1-1  @ Camp Nou, Barcelona
-      20:45   Manchester United   v Bayern München     1-1  @ Old Trafford, Manchester
-    2024-04-02
-      20:45   Real Madrid         v Borussia Dortmund  3-0  @ Santiago Bernabéu, Madrid
-
-    # comment
-    Arsenal v Chelsea 2-2 aet (1-1, 0-0), 5-4 pen
-    Arsenal v Chelsea 2-2 a.e.t. (1-1, 0-0), 5-4 pen.
+  path = ARGV[0] || './test.txt'
+  src =  read_text( path )
 
 
-    2025-08-15 20:00 Arsenal v Chelsea 2-1 (1-0)
-
-    Arsenal v Chelsea 1-1 aet
-    Arsenal v Chelsea 1-1 AET
-    Arsenal v Chelsea 1-1 a.e.t.
-
-    Arsenal v Chelsea [postponed]
-    Arsenal v Chelsea 3-0 [awarded]
-
-    # no extra-time, full time with penalty-shootout
-    Arsenal v Chelsea 1-1, 3-4 pen
-    Arsenal v Chelsea 1-1 (0-0), 3-4 pen
-
-    # penalty only; full time or extra-time result not known
-    Arsenal v Chelsea 3-4 pen
-
-
-## match status
-2026-11-15
-  15:00  Leeds v Everton    [postponed -> 2026-12-02; waterlogged pitch]
-  15:00  Wolves v Brentford  1-0 (0-0)  [abandoned 78' result-stands; floodlight failure]
-  15:00  Fulham v Burnley    2-2  [suspended 67'; medical emergency in the stands]
-  15:00  Spurs v Villa       3-0  [awarded H; played 1-2 - ineligible player]
-  15:00  Forest v Bournemouth  3-0  [walkover H; away team did not travel]
-  15:00  Palace v Brighton   [cancelled]
-2026-11-16
-  18:00  Fulham v Burnley    3-2  [resumed 67']
-
-
-TXT
-
-  src = ARGV[0] ? File.read(ARGV[0]) : sample
-
-  lexer = NanoLexer.new(src)
+  lexer = Nano::Lexer.new(src)
   lexer.tokenize.each do |t|
     puts "#{t.line}@#{t.col}  #{t}"
   end
@@ -66,6 +16,7 @@ TXT
   pp lexer.errors
 
   puts "bye"
+
 
 
 __END__

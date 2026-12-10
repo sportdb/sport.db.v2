@@ -5,36 +5,6 @@
 
 
 
-# Lexer for the Nano Football.TXT format
-# spec: https://openfootball.github.io/spec/nano/
-#
-# Line oriented. The first characters of a line decide what kind of line it is:
-#   #            comment - at line start or after whitespace; stripped up front
-#   = / == / === heading
-#   ▪            round
-#   YYYY-MM-DD   stand-alone date (only if nothing else follows)
-#   otherwise    match line:  date? time? home " v " away score?  geo? status?
-#
-# Token types:
-#   :HEADING  [level, text]  e.g. H1,H2, etc.
-#   :ROUND_HEADER  text
-#   :DATE_HEADER  date
-#
-#   match line tokens:
-#   :DATE  "2025-08-15"
-#   :TIME     "20:00"
-#   :TEAM   name
-#   :VS
-#   :SCORE
-#   :SCORE_FULL    Score struct - the *whole* score (ET, FT, HT, PEN)
-#   :STATUS   text
-#   :GEO  ["Camp Nou", "Barcelona"]
-#   :END
-
-
-
-
-
 require 'strscan'
 
 require_relative 'token'
@@ -46,11 +16,19 @@ require_relative 'token-score'
 module Nano
 
 
+  ## error/warn (diagnostic) message
+  Diag = Struct.new(:msg,
+                    :line,
+                    :col,
+                    keyword_init: true ) do
+    def to_s
+      "line #{line}, col #{col}: #{msg}"
+    end
+  end
 
 
 
 class Lexer
-
 
   Token = Struct.new(:type,
                      :value,
@@ -62,15 +40,6 @@ class Lexer
     end
   end
 
-
-  Diag = Struct.new(:msg,
-                    :line,
-                    :col,
-                    keyword_init: true ) do
-    def to_s
-      "line #{line}, col #{col}: #{msg}"
-    end
-  end
 
 
 
