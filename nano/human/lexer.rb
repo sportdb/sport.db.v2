@@ -4,6 +4,7 @@
 
 
 
+
 # Lexer for the Nano Football.TXT format
 # spec: https://openfootball.github.io/spec/nano/
 #
@@ -42,7 +43,13 @@ require_relative 'token-score'
 
 
 
-class NanoLexer
+module Nano
+
+
+
+
+
+class Lexer
 
 
   Token = Struct.new(:type,
@@ -231,4 +238,5 @@ def lex_match( line )
   end
 
 
-end  ## class NanoLexer
+end  ## class Lexer
+end  ## module Nano

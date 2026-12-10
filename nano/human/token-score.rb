@@ -116,11 +116,15 @@ end
 
 #   note - add (unicode) word boundary (not followed by alphanum!)
 #             e.g. will not match 12-12b or even 12-133 etc.
-
+#
+#   check - maybe add dash (-) to (to avoid 12-12-24 match or such)
+#     or better require space lookahead (and end-of-line and [ or such) - why? why not?
+#                    1-2[awarded]  -- possible? require space - why? why not?
 
 SCORE_BASIC_RE = %r{
-                       (?: (?<score1>\d{1,2}) - (?<score2>\d{1,2}))
-                         (?!\p{Word})
+
+                    (?: (?<score1>\d{1,2}) - (?<score2>\d{1,2})  )
+                            (?!\p{Word})
                     }x
 
 

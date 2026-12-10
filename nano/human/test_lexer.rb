@@ -12,7 +12,21 @@ class TestNanoLexer < Minitest::Test
 
   TEAMS = [[:TEAM, 'Arsenal'], [:VS, nil], [:TEAM, 'Chelsea']]
 
-
+=begin
+Input	Expected
+1-1	Generic
+12-10	Generic
+2-2 aet	ET
+2-2 AET	ET
+2-2 a.e.t.	ET
+2-2 aet (1-1)	ET + FT
+2-2 aet (1-1, 0-0)	ET + FT + HT
+2-2 aet, 5-4 pen	ET + PEN
+1-1 (0-0), 4-3 pen	FT + HT + PEN
+4-3p	PEN
+4-3 penny	Invalid
+12-133	Invalid
+=end
 
   def test_score_full
     {
