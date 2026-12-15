@@ -40,14 +40,19 @@ class Parser
 
 
 
+
+
   HEADING_TYPES = %i[H1 H2 H3 H4 H5 H6].freeze
 
   def parse
     @matches  = []
 
     @headings = []
+
+    ## state - round, date, time
     @round    = nil
     @date     = nil
+    @time     = nil
 
 
      while @tokens.first
@@ -55,7 +60,9 @@ class Parser
 
       case @tokens.first.type
       when :BLANK
-          consume()  # nothing to do
+          consume()
+          @date = nil
+          @time = nil   ## yes, keep round
       when :ERROR
          # the lexer replaced the broken line with one :ERROR token and already reported it
          consume()
@@ -64,8 +71,10 @@ class Parser
        when :ROUND_HEADER
           @round = consume().value
           @date  = nil
+          @time  = nil
        when :DATE_HEADER
           @date = _build_date( consume() )
+          @time = nil
        else
          parse_match
        end
@@ -76,6 +85,21 @@ class Parser
   end
 
 
+##
+##  round,date,time inheritance rules
+##     - ON heading
+##            reset @state to nil  (keep round - why? why not?)
+##     - ON round_header
+##            set @state.round, @state.date&time to nil
+##    -  ON date_header
+##            set @state.date, reset @state.time to nil, keep round!
+##    -  ON blank
+##            rest @state.date&time to nil, keep round!
+##    -  ON match
+##         a) with date&time   => set @state.date & time
+##         b) with date        => set @state.date; reset @state.time to nil
+##         c) with time        => use @state.date and set @state.time
+##         d) with no time&time => use @state.date & time
 
 
   def on_heading
@@ -83,8 +107,10 @@ class Parser
     level = tok.type.to_s[1..-1].to_i      # :H2 => 2
     @headings = @headings.first( level-1 )   # drop this and all deeper levels
     @headings[level-1] = tok.value           # (pads with nil if a level was skipped)
+
     @round = nil
     @date  = nil
+    @time  = nil
   end
 
 
@@ -134,26 +160,17 @@ class Parser
   end
 
 
+
+
   def _build_score( tok )
     v = tok.value
-    v = { result: v }  if v.is_a?( Array )
-
-    Score.new(  result: v[:result],
-                ft: v[:ft], ht: v[:ht], et: v[:et], p: v[:p] )
-  end
-
-
-
-  def _build_date_v0( tok )
-    h = tok.value      # { y:, m:, d: }
-
-    if Date.valid_date?( h[:y], h[:m], h[:d] )
-      Date.new( h[:y], h[:m], h[:d] )
+    if v.is_a?( Array )
+      Score.new(  result: v )
     else
-      error( "invalid date #{format('%04d-%02d-%02d', h[:y], h[:m], h[:d])}", tok )
-      nil
+      Score.new( ft: v[:ft], ht: v[:ht], et: v[:et], p: v[:p] )
     end
   end
+
 
 
 ### check - rename last_year to running_last_year to make intent clearer - why? why not?

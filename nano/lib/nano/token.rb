@@ -64,28 +64,47 @@ ROUND_HEADER_RE = %r{   \A
                        }x
 
 
+
+ DATE_HEADER_RE = %r{ \A
+                         [ ]*
+                           #{DATE_RE}
+                         [ ]*  ## ignore trailing spaces (if any)
+                      \z
+                      }x
+
+
+
+
+START_COMMENT_RE = %r{  \A
+                         [ ]* ## optional leading space(s)
+                          \#
+                    }x
+
+##    check/discuss: make - inline comment require trailing space
+##                      e.g.   #1 vs # 1   - why? why not?
+INLINE_COMMENT_RE = %r{  [ ]*      ## (eat-up) optional leading space(s) too - why? why not?
+                              \#+ .*?
+                          \z
+                       }x
+
+
+
  SPACES_RE =    %r{ [ ]+ }x
 
 
-
-   ## note - check "upstream" that home/away team incl. min one alpha char!
-  TEAM_WORD = %r{  [\p{L}0-9.'&/-]+ }x
-
-  ## note - words break on _v_ (VS)
-  HOME_RE = %r{ #{TEAM_WORD}
-                   (?: [ ] (?! v [ ]+)
-                        #{TEAM_WORD}
-                   )*
-              }x
-
-  ## note - words break on _1-1 (SCORE)
-  AWAY_RE =  %r{ #{TEAM_WORD}
-                  (?: [ ]  (?! \d+ - \d+)
-                        #{TEAM_WORD}
-                   )*
+ ## note - allow  _v_ or _-_    (leading & trailing space required)
+ VS_RE  = %r{  [ ]+
+                     [v-]
+               [ ]+
               }x
 
 
+
+ ##
+ ## (match) status e.g.
+ ##    [postponed]
+ ##    [awarded]
+ ##    etc.
 
   STATUS_RE = %r{
                  \[
@@ -93,28 +112,6 @@ ROUND_HEADER_RE = %r{   \A
                  \]
                }x
 
-
-
-   GEO_WORD = %r{  [\p{L}0-9.'&/-]+ }x
-  GEO_NAME_RE = %r{ #{GEO_WORD}
-                     (?: [ ] #{GEO_WORD}
-                     )*
-                 }x
-
-  GEO_NAMES_RE = %r{  @ [ ]+
-                        (?<text>
-                          #{GEO_NAME_RE}
-                           (?: [ ]*,[ ]*
-                             #{GEO_NAME_RE}
-                           )*
-                         )
-                    }x
-
-def _build_geo( m )
-             m = m.named_captures.transform_keys(&:to_sym)
-
-             m[:text].split(',').map {|name| name.strip}
-end
 
 
 end # class Lexer

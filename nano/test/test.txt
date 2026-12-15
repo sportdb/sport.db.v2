@@ -3,9 +3,17 @@
   Arsenal v Chelsea
   Liverpool v Everton
 
+  Arsenal - Chelsea
+  Liverpool - Everton
+
+
   # Scores
   Arsenal v Chelsea 2-1
   Arsenal v Chelsea 2-1 (1-0)
+
+  Arsenal - Chelsea 2-1
+  Arsenal - Chelsea 2-1 (1-0)
+
 
     = Champions League
 

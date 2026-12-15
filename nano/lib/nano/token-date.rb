@@ -166,15 +166,6 @@ end
 
 
 
-## todo/check - move date header into token..rb - why? why not?
-
-
- DATE_HEADER_RE = %r{ \A
-                         [ ]*
-                           #{DATE_RE}
-                         [ ]*  ## ignore trailing spaces (if any)
-                      \z
-                      }x
 
 
 end  # class Lexer

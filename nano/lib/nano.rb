@@ -2,6 +2,7 @@
 ## - [x]  use charpos for StringScanner!!
 #  - [ ]  use ERROR token or always issue END token for match line!!
 
+#  - [ ]  make DATE and TIME regex required lookahead => space or end-of-line  (?= [ ]|$) !!!
 
 
 
@@ -68,10 +69,11 @@ end  # module Nano
 
 
 
-require_relative 'nano/token'
 require_relative 'nano/token-date--names'
 require_relative 'nano/token-date'
 require_relative 'nano/token-score'
+require_relative 'nano/token-names'
+require_relative 'nano/token'
 
 require_relative 'nano/lexer'
 

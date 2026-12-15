@@ -63,19 +63,11 @@ def tokenize
 
 
         ###  skip comments
-        ##      todo/check - change to blank line
-        ##                     to keep lineno (closer to orginal) - why? why not?
-        next  if line.match?(/\A  [ ]* ## optional leading space(s)
-                                   \#
-                                    /x )
+        ##     note - do NOT count as blank lines!
+        next  if line.match?( START_COMMENT_RE )
 
         ##  strip (inline) end-of-line comments (from line)
-        ##    check/discuss: make - inline comment require trailing space
-        ##                      e.g.   #1 vs # 1   - why? why not?
-        line = line.sub( /   [ ]*      ## (eat-up) optional leading space(s) too - why? why not?
-                              \#{1,}.*?
-                             \z
-                            /x, '' )
+        line = line.sub(  INLINE_COMMENT_RE, '' )
 
 
         if line.empty?
@@ -92,7 +84,16 @@ def tokenize
        elsif (m = DATE_HEADER_RE.match(line))  # stand-alone date header/line
            emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
         else
-            lex_match( line )
+            ## (otherwise) always assume match line for now
+             @ss = StringScanner.new(line)
+             lex_match
+
+             if @ss.eos?
+               emit :END, nil, @ss.charpos+1
+             else
+               error( "unexpected rest #{@ss.rest.inspect} in match line", line: @lineno, col: @ss.charpos+1 )
+               emit :ERROR, nil, @ss.charpos+1
+             end
         end
     end
 
@@ -102,10 +103,7 @@ end
 
 
 
-def lex_match( line )
-
-    @ss = StringScanner.new(line)
-
+def lex_match
     @ss.skip(SPACES_RE)
 
     col = @ss.charpos+1
@@ -130,10 +128,9 @@ def lex_match( line )
     end
 
     col = @ss.charpos+1
-    if @ss.skip( %r{ [ ]+
-                       v
-                      [ ]+
-                  }x )
+    if @ss.skip(VS_RE)
+      ##  keep v or - as value - why? why not?
+      ## todo- use pos of text (e.g. v/-) not space
       emit :VS, nil, col
     else
        error( "expected '_v_' in match line", line: @lineno, col: col )
@@ -170,13 +167,6 @@ def lex_match( line )
     if @ss.scan(STATUS_RE)
         emit :STATUS, @ss[:text], col
         @ss.skip(SPACES_RE)
-    end
-
-
-    if @ss.eos?
-       emit :END, nil, @ss.charpos+1
-    else
-        error( "unexpected rest #{@ss.rest.inspect} in match line", line: @lineno, col: @ss.charpos+1 )
     end
   end
 
