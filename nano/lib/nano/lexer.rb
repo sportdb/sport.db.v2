@@ -1,33 +1,5 @@
-##  FIX/TODO
-## - [ ]  use charpos for StringScanner!!
-#  - [ ]  use ERROR token or always issue END token for match line!!
-
-
-
-
-require 'strscan'
-
-require_relative 'token'
-require_relative 'token-date--names'
-require_relative 'token-date'
-require_relative 'token-score'
-
-
-
 
 module Nano
-
-
-  ## error/warn (diagnostic) message
-  Diag = Struct.new(:msg,
-                    :line,
-                    :col,
-                    keyword_init: true ) do
-    def to_s
-      "line #{line}, col #{col}: #{msg}"
-    end
-  end
-
 
 
 class Lexer

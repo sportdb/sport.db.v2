@@ -1,9 +1,13 @@
+## to run use:
+##   $ ruby test/test.rb
+
+
 require 'cocos'
 
 
-require_relative 'lexer'
+require_relative '../lib/nano'
 
-  path = ARGV[0] || './test.txt'
+  path = ARGV[0] || './test/test.txt'
   src =  read_text( path )
 
 

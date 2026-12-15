@@ -1,5 +1,11 @@
+## to run use:
+##   $ ruby test/test_lexer.rb
+
+
 require 'minitest/autorun'
-require_relative 'lexer'
+
+require_relative '../lib/nano'
+
 
 class TestNanoLexer < Minitest::Test
 

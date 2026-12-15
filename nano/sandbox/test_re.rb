@@ -1,30 +1,38 @@
-
-require_relative 'lexer'
-
-
-pp NanoLexer::HEADING_RE
+##
+## to run use:
+##    $ ruby sandbox/test_re.rb
 
 
-pp NanoLexer::HEADING_RE.match( "==")
+require_relative '../lib/nano'
+
+
+Lexer = Nano::Lexer
+
+
+
+pp Lexer::HEADING_RE
+
+
+pp Lexer::HEADING_RE.match( "==")
 #=> nil
-pp NanoLexer::HEADING_RE.match( "== ")
+pp Lexer::HEADING_RE.match( "== ")
 #=> nil
-pp NanoLexer::HEADING_RE.match( "== ==")
+pp Lexer::HEADING_RE.match( "== ==")
 #=> nil
-pp NanoLexer::HEADING_RE.match( "== H ")
+pp Lexer::HEADING_RE.match( "== H ")
 #=> #<MatchData "== H " heading_marker:"==" heading:"H">
-pp NanoLexer::HEADING_RE.match( "==  H  ==")
+pp Lexer::HEADING_RE.match( "==  H  ==")
 #=> #<MatchData "==  H  ==" heading_marker:"==" heading:"H">
 
-pp NanoLexer::HOME_RE.match( "FC Barcelona        v Atlético Madrid")
+pp Lexer::HOME_RE.match( "FC Barcelona        v Atlético Madrid")
 
 
-m= NanoLexer::SCORE_FULL_RE.match( "2-2 aet (1-1, 0-0), 5-4 pen" )
+m= Lexer::SCORE_FULL_RE.match( "2-2 aet (1-1, 0-0), 5-4 pen" )
 pp m
 pp m.named_captures
 
 ss = StringScanner.new( "2-2 aet (1-1, 0-0), 5-4 pen" )
-pp ss.scan( NanoLexer::SCORE_FULL_RE )
+pp ss.scan( Lexer::SCORE_FULL_RE )
 pp ss.named_captures
 
 ##
