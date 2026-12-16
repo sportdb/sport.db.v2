@@ -123,7 +123,7 @@ end
 #     or better require space lookahead (and end-of-line and [ or such) - why? why not?
 #                    1-2[awarded]  -- possible? require space - why? why not?
 
-SCORE_BASIC_RE = %r{
+SCORE_RE = %r{
                     (?: (?<score1>\d{1,2}) - (?<score2>\d{1,2})  )
                             (?= [ ]|$)
                     }x

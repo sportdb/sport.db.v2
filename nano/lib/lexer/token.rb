@@ -83,7 +83,7 @@ START_COMMENT_RE = %r{  \A
 ##    check/discuss: make - inline comment require trailing space
 ##                      e.g.   #1 vs # 1   - why? why not?
 INLINE_COMMENT_RE = %r{  [ ]*      ## (eat-up) optional leading space(s) too - why? why not?
-                              \#+ .*?
+                              \# .*?
                           \z
                        }x
 
@@ -94,9 +94,9 @@ INLINE_COMMENT_RE = %r{  [ ]*      ## (eat-up) optional leading space(s) too - w
 
  ## note - allow  _v_ or _-_    (leading & trailing space required)
  ##          - use (positive) lookbehind & lookahead for assertions
- ##   note - lookbehind NOT working for now w/ stringscanner
- ##              use (eat-up) regular spaces
- VS_RE  = %r{    [ ]+
+ ##   note - lookbehind only works with/requires fixed_anchor: true option in StringScanner
+ VS_RE  = %r{
+                  (?<= [ ])
                     (?:
                           vs\.? | v | -
                     )

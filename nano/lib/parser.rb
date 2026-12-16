@@ -1,30 +1,8 @@
-##  FIX/TODO
-## - [x]  use charpos for StringScanner!!
-#  - [ ]  use ERROR token or always issue END token for match line!!
 
-#  - [ ]  make DATE and TIME regex required lookahead => space or end-of-line  (?= [ ]|$) !!!
-
-
-
-require 'strscan'
-require 'date'
-
+require_relative 'lexer'
 
 
 module Nano
-
-  ## error/warn (diagnostic) message
-  Diag = Struct.new(:msg,
-                    :line,
-                    :col,
-                    keyword_init: true ) do
-    def to_s
-      "line #{line}, col #{col}: #{msg}"
-    end
-  end
-
-
-
   ## ft = full-time, ht = half-time, et = after extra time, p = penalty shoot-out
   ## each is nil or [home, away]
   Score = Struct.new(:result,
@@ -68,15 +46,4 @@ end  # module Nano
 
 
 
-
-require_relative 'nano/token-date--names'
-require_relative 'nano/token-date'
-require_relative 'nano/token-score'
-require_relative 'nano/token-names'
-require_relative 'nano/token'
-
-require_relative 'nano/lexer'
-
-
-
-require_relative 'nano/parser'
+require_relative 'parser/parser'

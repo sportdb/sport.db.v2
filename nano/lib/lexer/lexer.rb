@@ -36,15 +36,6 @@ class Lexer
   end
 
 
-=begin
-  class Error < StandardError; end
-
-def error(msg)
-    raise Error, "line #{@lineno}, col #{@ss.pos + 1}: #{msg} in #{@ss.string.inspect}"
-  end
-=end
-
-
 
  attr_reader :tokens, :errors
 
@@ -63,7 +54,7 @@ def tokenize
 
 
         ###  skip comments
-        ##     note - do NOT count as blank lines!
+        ##     note - do NOT count as BLANK lines (tokens)!
         next  if line.match?( START_COMMENT_RE )
 
         ##  strip (inline) end-of-line comments (from line)
@@ -85,7 +76,8 @@ def tokenize
            emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
         else
             ## (otherwise) always assume match line for now
-             @ss = StringScanner.new(line)
+            ##  note - requires fixed_anchor: true (for making lookbehinds possible)
+             @ss = StringScanner.new(line, fixed_anchor: true)
              lex_match
 
              if @ss.eos?
@@ -101,6 +93,9 @@ def tokenize
     @tokens
 end
 
+
+## check if string contains at least one unicode alphabetic character
+def _alpha?( str )  str.match?( /\p{L}/ );  end
 
 
 def lex_match
@@ -120,43 +115,53 @@ def lex_match
 
 
     col = @ss.charpos+1
-    if home=@ss.scan(HOME_RE)
+    pos = @ss.pos
+
+    home=@ss.scan(HOME_RE)
+    if home && _alpha?(home)
       emit :TEAM, home, col
-      ## @ss.skip(SPACES_RE)
+      @ss.skip(SPACES_RE)
     else
-      error( "expected home team in match line", line: @lineno, col: col )
+      @ss.pos = pos     # note - reset scan position
+      error( "expected <home team> in match line", line: @lineno, col: col )
       return
     end
 
+
     col = @ss.charpos+1
-    if @ss.skip(VS_RE)
+    if @ss.scan(VS_RE)
       ##  keep v or - as value - why? why not?
       emit :VS, nil, col
       @ss.skip(SPACES_RE)
     else
-       error( "expected '_v_' in match line", line: @lineno, col: col )
+       error( "expected 'v' in match line", line: @lineno, col: col )
        return
     end
 
+
     col = @ss.charpos+1
-    if away=@ss.scan(AWAY_RE)
+    pos = @ss.pos
+
+    away=@ss.scan(AWAY_RE)
+    if away && _alpha?(away)
       emit :TEAM, away, col
       @ss.skip(SPACES_RE)
     else
-      error( "expected away team in match line", line: @lineno, col: col )
+      @ss.pos = pos     # note - reset scan position
+      error( "expected <away team> in match line", line: @lineno, col: col )
       return
     end
-
 
 
     col = @ss.charpos+1
     if @ss.scan(SCORE_FULL_RE)
         emit :SCORE_FULL, _build_score_full(@ss), col
         @ss.skip(SPACES_RE)
-    elsif @ss.scan(SCORE_BASIC_RE)
+    elsif @ss.scan(SCORE_RE)
         emit :SCORE, _build_score(@ss), col
         @ss.skip(SPACES_RE)
     end
+
 
     col = @ss.charpos+1
     if @ss.scan(GEO_NAMES_RE)
@@ -170,6 +175,7 @@ def lex_match
         @ss.skip(SPACES_RE)
     end
   end
+
 
 
 end  ## class Lexer

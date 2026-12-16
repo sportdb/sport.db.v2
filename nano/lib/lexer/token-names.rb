@@ -6,6 +6,7 @@ class Lexer
 ##    e.g.   Arsenal
 ##           FC Barcelona
 ##           1. FC Köln
+##           Schalke 04
 ##           etc.
 
 
@@ -13,18 +14,26 @@ class Lexer
   TEAM_WORD = %r{  [\p{L}0-9.'&/-]+ }x
 
   ## note - words break on _v_ or _-_ (VS)
+ ##                        _1-1 (SCORE/SCORE_FULL)
   HOME_RE = %r{ #{TEAM_WORD}
-                   (?: [ ]  (?! (?: vs\.?|v|-) [ ]+)
+                   (?: [ ]  (?!   (?: vs\.?|v|-) [ ]+
+                                | \d+ - \d+)
                         #{TEAM_WORD}
                    )*
               }x
 
-  ## note - words break on _1-1 (SCORE)
+  ## note - words break on  _-_ (??)
+  ##                        _1-1 (SCORE/SCORE_FULL)
   AWAY_RE =  %r{ #{TEAM_WORD}
-                  (?: [ ]  (?! \d+ - \d+)
+                  (?: [ ]  (?!   - [ ]+
+                               | \d+ - \d+)
                         #{TEAM_WORD}
                    )*
               }x
+
+
+## - [ ] add a _build_time() helper here - why? why not?
+
 
 
 

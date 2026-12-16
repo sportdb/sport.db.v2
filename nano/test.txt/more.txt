@@ -1,0 +1,12 @@
+
+# try invalid team names
+#    require at least one alpha char
+
+
+1 v 2
+11 v 123
+11' - 44/44 & 11
+
+1A v 2B
+11A v 123B
+11B' - 44Ö/44 & 11

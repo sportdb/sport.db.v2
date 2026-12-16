@@ -22,18 +22,22 @@
   Arsenal - Chelsea 2-1 (1-0)
 
 
-    = Champions League
-
-    ▪ Quarter-finals - 1st Leg
-    2024-04-01
-      20:45   FC Barcelona        v Atlético Madrid    1-1  @ Camp Nou, Barcelona
-      20:45   Manchester United   v Bayern München     1-1  @ Old Trafford, Manchester
-    2024-04-02
-      20:45   Real Madrid         v Borussia Dortmund  3-0  @ Santiago Bernabéu, Madrid
-
-    # comment
     Arsenal v Chelsea 2-2 aet (1-1, 0-0), 5-4 pen
     Arsenal v Chelsea 2-2 a.e.t. (1-1, 0-0), 5-4 pen.
+
+
+
+ # with Scores "inline"
+ #   move support "upstream" to micro version - why? why not?
+
+ # Arsenal 2-1 Chelsea
+ # Arsenal 2-1 (1-0) Chelsea
+ #
+ #   Arsenal 2-2 aet (1-1, 0-0), 5-4 pen Chelsea
+ #   Arsenal 2-2 a.e.t. (1-1, 0-0), 5-4 pen. Chelsea
+
+
+
 
 
     2025-08-15 20:00 Arsenal v Chelsea 2-1 (1-0)
@@ -53,6 +57,7 @@
     Arsenal v Chelsea 3-4 pen
 
 
+
 ## match status
 2026-11-15
   15:00  Leeds v Everton    [postponed -> 2026-12-02; waterlogged pitch]
@@ -63,3 +68,22 @@
   15:00  Palace v Brighton   [cancelled]
 2026-11-16
   18:00  Fulham v Burnley    3-2  [resumed 67']
+
+
+
+= Champions League
+
+▪ Quarter-finals - 1st Leg
+  2024-04-01
+    20:45   FC Barcelona        v Atlético Madrid    1-1  @ Camp Nou, Barcelona
+            Manchester United   v Bayern München     1-1  @ Old Trafford, Manchester
+  2024-04-02
+    20:45   Real Madrid         v Borussia Dortmund  3-0  @ Santiago Bernabéu, Madrid
+
+
+= Bundesliga 2024/25
+▪ Matchday 1
+  Fri Aug 23
+    20:30  Borussia Mönchengladbach v Bayer 04 Leverkusen 2-3
+  Sat Aug 24
+    15:30  1. FC Köln v Schalke 04 1-0

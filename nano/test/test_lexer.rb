@@ -4,7 +4,7 @@
 
 require 'minitest/autorun'
 
-require_relative '../lib/nano'
+require_relative '../lib/lexer'
 
 
 class TestNanoLexer < Minitest::Test

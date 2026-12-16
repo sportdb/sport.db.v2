@@ -141,6 +141,8 @@ end
                     (?<hour>\d{1,2})
                       :
                     (?<minute>\d{2})
+
+                    (?= [ ]|$)
                 )}x
 
 def _build_time( m )

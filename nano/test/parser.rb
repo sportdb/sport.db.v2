@@ -1,11 +1,11 @@
 ## to run use:
-##   $ ruby test/test_parse.rb
+##   $ ruby test/parser.rb
 
 
 require 'cocos'
 
 
-require_relative '../lib/nano'
+require_relative '../lib/parser'
 
 
   name = ARGV[0] || 'test.txt'

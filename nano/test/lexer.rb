@@ -5,7 +5,7 @@
 require 'cocos'
 
 
-require_relative '../lib/nano'
+require_relative '../lib/lexer'
 
   name = ARGV[0] || 'test.txt'
   fullpath = find_file( name, path: ['./test.txt'])
