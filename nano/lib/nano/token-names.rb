@@ -14,7 +14,7 @@ class Lexer
 
   ## note - words break on _v_ or _-_ (VS)
   HOME_RE = %r{ #{TEAM_WORD}
-                   (?: [ ] (?! [v-] [ ]+)
+                   (?: [ ]  (?! (?: vs\.?|v|-) [ ]+)
                         #{TEAM_WORD}
                    )*
               }x

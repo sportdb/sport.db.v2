@@ -122,6 +122,7 @@ def lex_match
     col = @ss.charpos+1
     if home=@ss.scan(HOME_RE)
       emit :TEAM, home, col
+      ## @ss.skip(SPACES_RE)
     else
       error( "expected home team in match line", line: @lineno, col: col )
       return
@@ -130,8 +131,8 @@ def lex_match
     col = @ss.charpos+1
     if @ss.skip(VS_RE)
       ##  keep v or - as value - why? why not?
-      ## todo- use pos of text (e.g. v/-) not space
       emit :VS, nil, col
+      @ss.skip(SPACES_RE)
     else
        error( "expected '_v_' in match line", line: @lineno, col: col )
        return

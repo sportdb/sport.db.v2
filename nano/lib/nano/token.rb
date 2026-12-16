@@ -93,9 +93,14 @@ INLINE_COMMENT_RE = %r{  [ ]*      ## (eat-up) optional leading space(s) too - w
 
 
  ## note - allow  _v_ or _-_    (leading & trailing space required)
- VS_RE  = %r{  [ ]+
-                     [v-]
-               [ ]+
+ ##          - use (positive) lookbehind & lookahead for assertions
+ ##   note - lookbehind NOT working for now w/ stringscanner
+ ##              use (eat-up) regular spaces
+ VS_RE  = %r{    [ ]+
+                    (?:
+                          vs\.? | v | -
+                    )
+                 (?= [ ])
               }x
 
 

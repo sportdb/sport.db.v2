@@ -8,8 +8,9 @@ require 'cocos'
 require_relative '../lib/nano'
 
 
-  path = ARGV[0] || './test/test.txt'
-  src =  read_text( path )
+  name = ARGV[0] || 'test.txt'
+  fullpath = find_file( name, path: ['./test.txt'])
+  src =  read_text( fullpath )
 
 
   parser = Nano::Parser.new(src)

@@ -1,5 +1,5 @@
 ## to run use:
-##   $ ruby test/test.rb
+##   $ ruby test/lexer.rb
 
 
 require 'cocos'
@@ -7,13 +7,19 @@ require 'cocos'
 
 require_relative '../lib/nano'
 
-  path = ARGV[0] || './test/test.txt'
-  src =  read_text( path )
+  name = ARGV[0] || 'test.txt'
+  fullpath = find_file( name, path: ['./test.txt'])
+  src =  read_text( fullpath )
+
 
 
   lexer = Nano::Lexer.new(src)
+  last_line = 1
   lexer.tokenize.each do |t|
+    puts  if last_line != t.line    ## (auto-)add blank line separator
+
     puts "#{t.line}@#{t.col}  #{t}"
+    last_line = t.line
   end
 
   puts "#{lexer.errors.size} error(s):"
