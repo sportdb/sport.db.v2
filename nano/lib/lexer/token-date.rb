@@ -69,7 +69,7 @@ DATE_II_RE = %r{
 
 # e.g. iso-date  -  2011-08-25
 ##   note - allow/support ("shortcuts") e.g 2011-8-25  or 2011-8-3 / 2011-08-03 etc.
-DATE_III_RE = %r{
+DATE_III_A_RE = %r{
 (?<date>
   \b
    (?<year>\d{4})
@@ -106,8 +106,8 @@ DATE_III_B_RE = %r{
 DATE_RE = Regexp.union(
    DATE_I_RE,
    DATE_II_RE,
-   DATE_III_RE    ## e.g. 1973-08-14
-
+   DATE_III_A_RE,    ## e.g. 1973-08-14
+   DATE_III_B_RE
 )
 
 
@@ -154,6 +154,8 @@ def _build_time( m )
               minute   = m[:minute].to_i(10)
 
               ##   check if 24:00 possible? or only 0:00 (23:59)
+              ##   - [ ] fix - add/use a lexer error instead of generic Argument error!!!
+
               unless (hour   >=0 && hour   <=23) &&
                      (minute >=0 && minute <=59)
                  raise ArgumentError, "parse error - time >#{m[:time]}< out-of-range"

@@ -24,7 +24,7 @@ module Nano
   end
 
 
-  Match = Struct.new(:headings,   ## e.g. ["Champions League", "Group A"] - outermost first
+  Match = Struct.new(:sects,      ## e.g. ["Champions League", "Group A"] - outermost first
                      :round,      ## e.g. "Quarter-finals - 1st Leg" or nil
                      :date,       ## Date or nil
                      :time,       ## "HH:MM" or nil

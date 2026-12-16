@@ -8,7 +8,9 @@ class Parser
 
 
 
-  attr_reader :matches, :errors
+  attr_reader :title,
+              :matches,
+              :errors
 
 
 =begin
@@ -40,16 +42,15 @@ class Parser
 
 
 
-
-
-  HEADING_TYPES = %i[H1 H2 H3 H4 H5 H6].freeze
-
   def parse
     @matches  = []
 
-    @headings = []
+    @title    = nil    ## heading 1/h1  - note - only one title/h1 allowed
+                       ##    others skipped/ignored and reported as errors!!!
 
-    ## state - round, date, time
+    ## state
+    @sects = []         ## "stack/trail" of sections h2 to h6 (excludes h1)
+
     @round    = nil
     @date     = nil
     @time     = nil
@@ -59,26 +60,18 @@ class Parser
 
 
       case @tokens.first.type
-      when :BLANK
-          consume()
-          @date = nil
-          @time = nil   ## yes, keep round
       when :ERROR
          # the lexer replaced the broken line with one :ERROR token and already reported it
          consume()
-      when *HEADING_TYPES
-          on_heading()
-       when :ROUND_HEADER
-          @round = consume().value
-          @date  = nil
-          @time  = nil
-       when :DATE_HEADER
-          @date = _build_date( consume() )
-          @time = nil
-       else
+      when :H1                     then on_title()
+      when :H2, :H3, :H4, :H5, :H6 then on_sect()
+      when :BLANK                  then on_blank()
+      when :ROUND_HEADER           then on_round_header()
+      when :DATE_HEADER            then on_date_header()
+      else
          parse_match
-       end
       end
+     end
 
 
     @matches
@@ -102,16 +95,54 @@ class Parser
 ##         d) with no time&time => use @state.date & time
 
 
-  def on_heading
+  def on_title   ## on heading 1/h1
     tok = consume()
-    level = tok.type.to_s[1..-1].to_i      # :H2 => 2
-    @headings = @headings.first( level-1 )   # drop this and all deeper levels
-    @headings[level-1] = tok.value           # (pads with nil if a level was skipped)
+
+    if @title   ##  title already present; report duplicate title/h1 error!!!
+      error( "duplicate h1/title", tok )
+    else
+       @title = tok.value
+    end
 
     @round = nil
     @date  = nil
     @time  = nil
   end
+
+  def on_sect
+    tok = consume()
+    level = tok.type.to_s[1..-1].to_i      # :H2 => 2
+
+    # drop this and all deeper levels
+    #   note - starting with h2, thus, index for h2=>0, h3=>1
+    #   e.g.  @sects.first(0) =>  []
+    #         @sects.first(1) =>  [h2]      -- 1 is count, thus, first one
+    #         @sects.first(2) =>  [h2,h3]   --                   first two etc.
+    @sects = @sects.first( level-2 )
+    @sects[level-2] = tok.value           # note - pads with nil if a level was skipped
+
+    @round = nil
+    @date  = nil
+    @time  = nil
+  end
+
+  def on_blank
+     consume()
+     @date = nil
+     @time = nil   ## note - yes, keep round
+  end
+
+  def on_round_header
+     @round = consume().value
+     @date  = nil
+     @time  = nil
+  end
+
+  def on_date_header
+     @date = _build_date( consume() )
+     @time = nil
+  end
+
 
 
   def parse_match
@@ -145,19 +176,27 @@ class Parser
     if date_tok
       date = _build_date( date_tok )
       return  unless date            # error already reported
-      @date = date                   # carries forward
+      @date = date                   # carries forward (inheritance)
+      @time = nil                    ## reset time (inheritance)
     end
 
-    @matches << Match.new( headings: @headings.compact,
+    time = @time
+    if time_tok
+      time = _build_time( time_tok )
+      @time = time                   # carries forward (inheritance)
+    end
+
+    @matches << Match.new( sects:    @sects,
                            round:    @round,
                            date:     date,
-                           time:     time_tok ? format( '%02d:%02d', time_tok.value[:h], time_tok.value[:m] ) : nil,
+                           time:     time,
                            team1:    team1_tok.value,
                            team2:    team2_tok.value,
                            score:    score_tok ? _build_score( score_tok ) : nil,
                            geo:      geo_tok&.value,
                            status:   status_tok&.value )
   end
+
 
 
 
@@ -171,6 +210,12 @@ class Parser
     end
   end
 
+
+  def _build_time( tok )
+     h = tok.value    # { h:, m: }
+
+     '%02d:%02d' %  [h[:h], h[:m]]
+  end
 
 
 ### check - rename last_year to running_last_year to make intent clearer - why? why not?

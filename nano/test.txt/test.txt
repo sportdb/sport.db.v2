@@ -61,17 +61,22 @@
 ## match status
 2026-11-15
   15:00  Leeds v Everton    [postponed -> 2026-12-02; waterlogged pitch]
-  15:00  Wolves v Brentford  1-0 (0-0)  [abandoned 78' result-stands; floodlight failure]
-  15:00  Fulham v Burnley    2-2  [suspended 67'; medical emergency in the stands]
-  15:00  Spurs v Villa       3-0  [awarded H; played 1-2 - ineligible player]
-  15:00  Forest v Bournemouth  3-0  [walkover H; away team did not travel]
-  15:00  Palace v Brighton   [cancelled]
+         Wolves v Brentford  1-0 (0-0)  [abandoned 78' result-stands; floodlight failure]
+         Fulham v Burnley    2-2  [suspended 67'; medical emergency in the stands]
+         Spurs v Villa       3-0  [awarded H; played 1-2 - ineligible player]
+         Forest v Bournemouth  3-0  [walkover H; away team did not travel]
+         Palace v Brighton   [cancelled]
 2026-11-16
   18:00  Fulham v Burnley    3-2  [resumed 67']
+2026-11-17
+         Arsenal v Chelsea              ## check reset time on date header
+         Spurs   v Villa
+
+         Liverpool v Everton             ## check reset time & date on blank line
 
 
 
-= Champions League
+== Champions League
 
 ▪ Quarter-finals - 1st Leg
   2024-04-01
@@ -81,7 +86,7 @@
     20:45   Real Madrid         v Borussia Dortmund  3-0  @ Santiago Bernabéu, Madrid
 
 
-= Bundesliga 2024/25
+== Bundesliga 2024/25
 ▪ Matchday 1
   Fri Aug 23
     20:30  Borussia Mönchengladbach v Bayer 04 Leverkusen 2-3
