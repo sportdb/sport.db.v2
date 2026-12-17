@@ -1,4 +1,4 @@
-= English Premier League 2026/27
+                   = English Premier League 2026/27 =
 
 # Date       Fri Aug 21 2026 - Sun May 30 2027 (282d)
 # Teams      20
@@ -6,7 +6,7 @@
 
 
 
-▪ Matchday 1
+                           ▪ Matchday 1 ▪
   Fri Aug 21 2026
     20:00  Arsenal FC              v Coventry City FC         3-0 (2-0)
   Sat Aug 22
@@ -23,7 +23,7 @@
     20:00  Fulham FC               v Chelsea FC               2-3 (1-2)
 
 
-▪ Matchday 2
+                           ▪ Matchday 2 ▪
   Fri Aug 28
     20:00  Crystal Palace FC       v Manchester City FC       1-4 (0-1)
   Sat Aug 29

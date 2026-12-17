@@ -1,5 +1,46 @@
 ## lexer & parser
 
+
+
+## misc. notes
+
+- maybe require TWO SPACES for inline comments before `#` - why? why not?
+    fit the "TWO SPACE" breaking rule
+
+- auto-convert tabs (with warning) to TWO SPACES
+
+- maybe add hruler (e.g. - or - - -  or  --- or such)
+   that resets inheritance state incl. round (date/time)
+    allow mixture of  - o -  or ooo  such - why? why not?
+     check syntax/rule for  hruler in markdown
+
+- add magic line comments e.g.
+
+```
+#  timezone:  Europe/Paris     -- default timezone
+#  aet: false                  -- no extra time
+```
+
+- for headings and headers only allow  one or two space indent max!!
+-   reserve four spaces and more indent  for match line
+     starting possible with ▪   -- why? why not?
+     or add a  "inherit" char (dash - ??)   e.g.   - ▪
+     or dummy (whitespace) char      e.g.   | ▪    or  ???
+
+
+---
+
+Protecting Stateful Context After Errors
+
+Because your format carries state (current_date and current_time) down across lines:
+
+ Broken Date Header: If a user types 2026-13-45 (invalid month/day) at column 0,
+  emit an INVALID_DATE error, reset current_date = INVALID and current_time = None,
+  and suppress "missing date" errors on the indented lines directly beneath
+  it so you don't spam 10 cascading errors for one bad header.
+
+
+
 ## Lexer for the Nano Football.TXT format
 
 ```

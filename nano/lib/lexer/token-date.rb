@@ -69,7 +69,7 @@ DATE_II_RE = %r{
 
 # e.g. iso-date  -  2011-08-25
 ##   note - allow/support ("shortcuts") e.g 2011-8-25  or 2011-8-3 / 2011-08-03 etc.
-DATE_III_A_RE = %r{
+DATE_III_RE = %r{
 (?<date>
   \b
    (?<year>\d{4})
@@ -80,21 +80,6 @@ DATE_III_A_RE = %r{
   \b
 )}ix
 
-##  starting w/  day/month/year e.g.  25-08-2011
-DATE_III_B_RE = %r{
-(?<date>
-  \b
-     ## optional day name
-     ((?<day_name>#{DAY_NAMES})
-          (?: ,?[ ]+)
-     )?
-   (?<day>\d{1,2})
-       -
-   (?<month>\d{1,2})
-       -
-   (?<year>\d{4})
-  \b
-)}ix
 
 
 
@@ -106,8 +91,7 @@ DATE_III_B_RE = %r{
 DATE_RE = Regexp.union(
    DATE_I_RE,
    DATE_II_RE,
-   DATE_III_A_RE,    ## e.g. 1973-08-14
-   DATE_III_B_RE
+   DATE_III_RE    ## e.g. 1973-08-14
 )
 
 

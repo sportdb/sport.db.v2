@@ -10,3 +10,16 @@
 1A v 2B
 11A v 123B
 11B' - 44Ö/44 & 11
+
+
+##
+## try no trailing space for date or time
+
+2026-12-23's Gravenhaagen vs AC
+2026-12-23 12:00's Gravenhaagen vs AC
+
+## try no leading space for geo
+2026-12-23 's Gravenhaagen vs AC @Madrid
+
+2026-12-23 's Gravenhaagen vs AC[postponed]
+2026-12-23 's Gravenhaagen vs AC 3-0[awarded]
