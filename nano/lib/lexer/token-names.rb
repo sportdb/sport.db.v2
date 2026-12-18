@@ -11,23 +11,23 @@ class Lexer
 
 
    ## note - check "upstream" that home/away team incl. min one alpha char!
-  TEAM_WORD = %r{  [\p{L}0-9.'&/-]+ }x
+  WORD = %r{  [\p{L}0-9.'&/-]+ }x    ## note - default is alphanum word (may be or incl. numbers)
 
   ## note - words break on _v_ or _-_ (VS)
  ##                        _1-1 (SCORE/SCORE_FULL)
-  HOME_RE = %r{ #{TEAM_WORD}
+  HOME_RE = %r{ #{WORD}
                    (?: [ ]  (?!   (?: vs\.?|v|-) [ ]+
                                 | \d+ - \d+)
-                        #{TEAM_WORD}
+                        #{WORD}
                    )*
               }x
 
   ## note - words break on  _-_ (??)
   ##                        _1-1 (SCORE/SCORE_FULL)
-  AWAY_RE =  %r{ #{TEAM_WORD}
+  AWAY_RE =  %r{ #{WORD}
                   (?: [ ]  (?!   - [ ]+
                                | \d+ - \d+)
-                        #{TEAM_WORD}
+                        #{WORD}
                    )*
               }x
 
@@ -40,9 +40,8 @@ class Lexer
 ##
 ##  GEO  (GEO_NAME)
 
-  GEO_WORD = %r{  [\p{L}0-9.'&/-]+ }x
-  GEO_NAME_RE = %r{ #{GEO_WORD}
-                     (?: [ ] #{GEO_WORD}
+  GEO_NAME_RE = %r{ #{WORD}
+                     (?: [ ] #{WORD}
                      )*
                  }x
 

@@ -1,0 +1,30 @@
+= World Cup 2026       # in Canada, USA, and Mexico
+
+##
+## - [ ] todo/fix - add support for (...)  in geo names!!!
+
+
+▪ Quarter-final
+Thu Jul 9 2026
+  16:00    France    v Morocco     2-0 (0-0)   @ Boston   # (Foxborough)
+Fri Jul 10
+  12:00    Spain     v Belgium     2-1 (1-1)   @ Los Angeles   # (Inglewood)
+Sat Jul 11
+  17:00    Norway    v England     1-2 a.e.t. (1-1, 1-1)   @ Miami   # (Miami Gardens)
+  20:00    Argentina v Switzerland 3-1 a.e.t. (1-1, 1-0)   @ Kansas City
+
+
+▪ Semi-final
+Tue Jul 14
+  14:00   France     v Spain       0-2 (0-1)    @ Dallas   # (Arlington)
+Wed Jul 15
+  15:00   England    v Argentina   1-2 (0-0)    @ Atlanta
+
+
+▪ Match for third place
+Sat Jul 18
+  17:00   France     v England     4-6 (0-4)    @ Miami   # (Miami Gardens)
+
+▪ Final
+Sun Jul 19
+  15:00   Spain      v Argentina   1-0 a.e.t. (0-0, 0-0)   @ New York/New Jersey   # (East Rutherford)

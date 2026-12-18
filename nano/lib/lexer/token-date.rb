@@ -129,7 +129,8 @@ end
                     (?= [ ]|$)
                 )}x
 
-def _build_time( m )
+
+def _build_time( m, line:, col: )
              m = m.named_captures.transform_keys(&:to_sym)
 
              time = {}
@@ -138,11 +139,10 @@ def _build_time( m )
               minute   = m[:minute].to_i(10)
 
               ##   check if 24:00 possible? or only 0:00 (23:59)
-              ##   - [ ] fix - add/use a lexer error instead of generic Argument error!!!
-
+              ##   -- move out-of-range check "upstream" to parser - why? why not?
               unless (hour   >=0 && hour   <=23) &&
                      (minute >=0 && minute <=59)
-                 raise ArgumentError, "parse error - time >#{m[:time]}< out-of-range"
+                 fail!( "time '#{m[:time]}' out-of-range", line: line, col: col )
               end
 
               time[:h] = hour

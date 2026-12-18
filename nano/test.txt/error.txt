@@ -6,3 +6,33 @@
 
 
   Arsenal  2-2  Chelsea
+
+
+  ## try broken headings
+
+   =====
+   =
+   = =
+   = = =
+
+
+
+  ## try broken time
+
+  25:00  Arsenal v Chelsea
+  23:99  Arsenal v Chelsea
+
+
+  ## try broken dates
+  ## missing year on first date
+
+  Jan 1    Arsenal v Chelsea
+  Dec 26   Arsenal v Chelsea
+
+
+  Jan 1 2026   Arsenal v Chelsea
+  Dec 26       Arsenal v Chelsea
+
+  ## invalid date/month in date
+  Dec 56       Arsenal v Chelsea
+  2099-44-77   Arsenal v Chelsea

@@ -40,12 +40,22 @@ HEADING_RE = %r{   \A
 ##  check - allow without space (like in heading =Heading 1=) - why? why not?
 ##    ▪Round 1▪▪▪▪▪▪▪▪
 
+# or
+
+## :: Round 1
+## -- Round 1
+## ─ Round 1   -- fix- fix - add unicode name here !!!
+## ▪ Round 1   -- BLACK SMALL SQUARE e.g. ▪
+
+
+
 ROUND_HEADER_RE = %r{   \A
-                           [ ]*  ## ignore leading spaces (if any)
-                         (?<marker>
-                               [▪]     ## BLACK SMALL SQUARE e.g. ▪
+                           [ ]*   ## ignore leading spaces (if any)
+                         (?:   (?<marker>  [▪─])
+                            | -(?<marker>  -)
+                            | :(?<marker>  :)
                           )
-                           [ ]+
+                           [ ]*
                             (?<text>
                                ## must start with char (non-space) - why? why not?
                                ###   1st round
@@ -55,11 +65,11 @@ ROUND_HEADER_RE = %r{   \A
                                ##   used for markers for defs/definitions
                                [^:|]+?   ## use non-greedy
                             )
-                            (?:
-                               [ ]+
-                               [▪]+
-                            )?
                             [ ]*  ## ignore trailing spaces (if any)
+                            (?:
+                               \k<marker>+
+                               [ ]*
+                            )?
                           \z
                        }x
 

@@ -63,6 +63,9 @@ class Parser
       when :ERROR
          # the lexer replaced the broken line with one :ERROR token and already reported it
          consume()
+         ## note - reset state date/time on error; to avoid weird inheritance date errors
+         @date = nil
+         @time = nil
       when :H1                     then on_title()
       when :H2, :H3, :H4, :H5, :H6 then on_sect()
       when :BLANK                  then on_blank()
@@ -232,19 +235,19 @@ class Parser
     wday = h[:wday]
 
 
-    if m.nil? || d.nil?
-      puts "[debug] !! ERROR - _build_date required month or day missing:"
-      pp [m,d,y,yy,wday,start]
-      exit 1
-    end
+    ## if m.nil? || d.nil?
+    ##  puts "[debug] !! ERROR - _build_date required month or day missing:"
+    ##  pp [m,d,y,yy,wday,start]
+    ##  exit 1
+    ## end
 
 
     if y.nil?   ## try to calculate year
       if @last_year   ## use new formula
          y = @last_year
       else
-         puts "!! ERROR - _build_date - year expected for (first) date; cannot infer/guess; sorry"
-         exit 1
+         error( "year expected for (first) date; _build_date cannot infer/guess", tok )
+         return nil
       end
     else
       ### note - reset @start to new date
