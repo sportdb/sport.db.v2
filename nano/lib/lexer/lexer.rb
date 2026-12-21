@@ -80,7 +80,7 @@ def tokenize
           elsif (m = ROUND_HEADER_RE.match(line))
              ## round_level = m[:marker].size
              ## use R1, R2, R3 later when supporting levels - why? why not?
-             emit :ROUND_HEADER, _build_round(m).join(', '), m.begin(:marker)+1
+             emit :ROUND_HEADER, _build_round(m), m.begin(:marker)+1
           elsif (m = DATE_HEADER_RE.match(line))  # stand-alone date header/line
              emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
           else

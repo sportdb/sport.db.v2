@@ -6,8 +6,6 @@ module Nano
   Score = Struct.new(:result,
                      :ft, :ht, :et, :p,
                      keyword_init: true) do
-    def aet?()  !et.nil?;  end
-    def pen?()  !p.nil?;   end
 
     def to_s
       s = []
@@ -19,6 +17,22 @@ module Nano
       s << "#{p.join('-')} pen"   if p
       s.join(', ')
     end
+
+
+     def as_json
+        data = {}
+        if result
+            ## keep array - why? why not?
+            ##   check for et/ft/ht/p present - why? why not?
+            data = result
+        else
+           data['et'] = et    if et
+           data['ft'] = ft    if ft
+           data['ht'] = ht    if ht
+           data['p']  = p     if p
+        end
+        data
+     end
   end
 
 
@@ -42,12 +56,57 @@ module Nano
     def as_json
         data = {}
 
-         ## todo - add more
-         data['team1'] =  team1
-         data['team2'] =  team2
+       ## note - for struct do NOT use @date, @team1, @team2, etc.
+       ##           internal state is different!!!
+
+       ## check round
+       if round
+           data['round'] = round.join( ', ')
+       end
+
+
+  if date
+    ## assume 2020-09-19 date format!!
+    data['date']  = date.is_a?( String ) ? date : date.strftime('%Y-%m-%d')
+
+    data['time']  = time           if time
+  end
+
+
+    data['team1'] =  team1
+    data['team2'] =  team2
+
+  ## note - score might be
+  ##           1) array e.g. [0,1]   -- e.g. uses reported key internally
+  ##           2) hash  e.g. { 'ft' [0,1] } etc.
+  ##  note - w/o (walkout)  do NOT add empty score
+
+   ## note:
+   ##   use/assume full-time (ft) if reported - why? why not?
+   ##     in future check for score note or such
+   ##      to  use "plain" array or such - why? why not?
+
+    data['score'] = score.as_json      if score
+
+
+    data['status'] = status         if status
+
+    ## fix-fix-fix
+    ##   add group upstream!!
+    ## data['group']  = @group   if @group
+
+  if geo
+       ## note: might be array of string e.g. ['Wembley', 'London']
+       ##
+       ##  todo/check - auto-join to string - why? why not?
+       ##                   e.g.  ['Wembley', 'London']
+       ##                     to   'Wembley, London'
+       ##   note - auto-join geo tree for now
+       data['ground'] = geo.join(', ')
+  end
 
         data
-    end
-  end
+    end # method as_json
+  end  # class Match
 
 end  # module Nano

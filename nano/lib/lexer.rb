@@ -1,17 +1,3 @@
-##  FIX/TODO
-## - [x]  use charpos for StringScanner!!
-#  - [ ]  use ERROR token or always issue END token for match line!!
-
-#  - [ ]  make DATE and TIME regex required lookahead => space or end-of-line  (?= [ ]|$) !!!
-
-
-#  - [ ]  raise LineError with fail! instead of using error()
-#                     fail! will automatically add ERROR token!!!
-#
-#
-#   - use SPACE_LOOKAHED  ->
-##             (?= [ ]|$)
-##      in date / team etc tokens!!!!!
 
 
 require 'strscan'
