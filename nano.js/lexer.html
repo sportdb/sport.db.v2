@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Football.TXT Nano Lexer</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      font: 16px/1.5 system-ui, sans-serif;
+      margin: 0 auto;
+      max-width: 1000px;
+      padding: 1.5rem;
+    }
+
+    h1 { line-height: 1.2; }
+
+    textarea, pre {
+      box-sizing: border-box;
+      font: 14px/1.5 ui-monospace, monospace;
+      width: 100%;
+    }
+
+    textarea {
+      min-height: 18rem;
+      padding: 0.75rem;
+    }
+
+    button {
+      cursor: pointer;
+      font: inherit;
+      margin: 0.75rem 0;
+      padding: 0.4rem 0.8rem;
+    }
+
+    pre {
+      background: #f5f5f5;
+      overflow: auto;
+      padding: 0.75rem;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Football.TXT Nano Lexer</h1>
+    <p>Paste a nano football.txt sample below and tokenize it in your browser.</p>
+    <label for="source">Football.TXT input</label>
+    <textarea id="source" spellcheck="false">= Champions League
+
+▪ Quarter-finals - 1st Leg
+2024-04-01
+  20:45 FC Barcelona v Atlético Madrid 1-1 @ Camp Nou, Barcelona
+         Manchester United v Bayern München 1-1 @ Old Trafford, Manchester
+</textarea>
+    <button id="tokenize" type="button">Tokenize</button>
+    <h2>Tokens</h2>
+    <pre id="tokens" aria-live="polite"></pre>
+    <h2>Diagnostics</h2>
+    <pre id="errors" aria-live="polite"></pre>
+  </main>
+  <script src="index.js"></script>
+  <script>
+    const source = document.querySelector('#source');
+    const tokensOutput = document.querySelector('#tokens');
+    const errorsOutput = document.querySelector('#errors');
+
+    function tokenize() {
+      const lexer = new window.NanoFootballTXT.Lexer(source.value);
+      const tokens = lexer.tokenize();
+      tokensOutput.textContent = JSON.stringify(tokens, null, 2);
+      errorsOutput.textContent = lexer.errors.length
+        ? JSON.stringify(lexer.errors, null, 2)
+        : 'No errors.';
+    }
+
+    document.querySelector('#tokenize').addEventListener('click', tokenize);
+    tokenize();
+  </script>
+</body>
+</html>

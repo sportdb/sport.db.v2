@@ -1,6 +1,17 @@
 ## lexer & parser
 
 
+## discuss
+
+- [ ]  keep BLANK lines as dummies (do NOT change/reset date/time state) - why? why not?
+     -   add a hruler `---` (for reseting date/time state)?
+
+- [ ]  add quoted name  e.g. "Yahoo!" or <Yahoo!>
+       - reserve "" for (classic) double quoting - why? why not?
+
+
+
+
 ## misc. notes
 
 - maybe require TWO SPACES for inline comments before `#` - why? why not?
