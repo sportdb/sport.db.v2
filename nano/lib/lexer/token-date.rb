@@ -3,32 +3,39 @@ module Nano
 class Lexer
 
 
+##  LOOKAHEAD
+##    must be followed by space for now
+##      maybe add  @ later ( 12:00@Madrid or Apr 12@Madrid) - why? why not?
+DATE_LOOKAHEAD = '(?= [ ]|$)'
+TIME_LOOKAHEAD = '(?= [ ]|$)'
+
+
 # e.g.  Fri Aug 9
-#       Fri  Aug 9
+#       Fri  Aug 9       -- allow multiple spaces - why? why not?
 ##      Fri, Aug 9
 ##      Fri, Aug 9 2024
 ##      Fri, Aug 9, 2024
 ##           Aug 9, 2024
 ##           Aug 9, 2024
-##   note - eat-up optional comma after DAY_NAMES!!
-##
-##      note - Fri Aug/9  no longer supported!!!
+##   note - eat-up optional comma after DAY_NAMES (e.g. Fri) or DAY (e.g. Aug 9)!!
+
 DATE_I_RE = %r{
 (?<date>
-  \b
      ## optional day name
-     ((?<day_name>#{DAY_NAMES})
-           (?: ,?[ ]+)
+     (?:
+        (?<day_name>#{DAY_NAMES})  (?: ,? [ ]+)
      )?
+
      (?<month_name>#{MONTH_NAMES})
           [ ]
      (?<day>\d{1,2})
-          \b
+
      ## optional year
-     (      ,? [ ]       ## note - comma optinal with single space required for now
-            (?<year>\d{4})        ## optional year 2025 (yyyy)
-              \b
+     (?:   ,? [ ]           ## note - comma optinal with single space required for now
+            (?<year>\d{4})   ## optional year 2025 (yyyy)
      )?
+
+     #{DATE_LOOKAHEAD}
 )}ix
 
 
@@ -48,22 +55,20 @@ DATE_I_RE = %r{
 
 DATE_II_RE = %r{
 (?<date>
-  \b
      ## optional day name
-     ((?<day_name>#{DAY_NAMES})
-           (?: ,?[ ]+)
+     (?:
+        (?<day_name>#{DAY_NAMES}) (?: ,? [ ]+)
      )?
      (?<day>\d{1,2})
          [ ]
      (?<month_name>#{MONTH_NAMES})
-          \b
+
      ## optional year
-     (  [ ]
-        (?:
-           (?<year>\d{4})        ## optional year 2025 (yyyy)
-        )
-        \b
+     (?: [ ]
+           (?<year> \d{4})        ## optional year 2025 (yyyy)
      )?
+
+     #{DATE_LOOKAHEAD}
 )}ix
 
 
@@ -71,17 +76,14 @@ DATE_II_RE = %r{
 ##   note - allow/support ("shortcuts") e.g 2011-8-25  or 2011-8-3 / 2011-08-03 etc.
 DATE_III_RE = %r{
 (?<date>
-  \b
    (?<year>\d{4})
        -
    (?<month>\d{1,2})
        -
    (?<day>\d{1,2})
-  \b
-)}ix
 
-
-
+   #{DATE_LOOKAHEAD}
+)}x
 
 
 
@@ -126,7 +128,7 @@ end
                       :
                     (?<minute>\d{2})
 
-                    (?= [ ]|$)
+                    #{TIME_LOOKAHEAD}
                 )}x
 
 

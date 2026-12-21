@@ -48,15 +48,8 @@ HEADING_RE = %r{   \A
 ## ▪ Round 1   -- BLACK SMALL SQUARE e.g. ▪
 
 
-
-ROUND_HEADER_RE = %r{   \A
-                           [ ]*   ## ignore leading spaces (if any)
-                         (?:   (?<marker>  [▪─])
-                            | -(?<marker>  -)
-                            | :(?<marker>  :)
-                          )
-                           [ ]*
-                            (?<text>
+=begin
+                     (?<text>
                                ## must start with char (non-space) - why? why not?
                                ###   1st round
                                ##  allow numbers e.g. Group A - 1
@@ -65,6 +58,17 @@ ROUND_HEADER_RE = %r{   \A
                                ##   used for markers for defs/definitions
                                [^:|]+?   ## use non-greedy
                             )
+=end
+
+
+ROUND_HEADER_RE = %r{   \A
+                           [ ]*   ## ignore leading spaces (if any)
+                         (?:   (?<marker>  [▪─])
+                            | -(?<marker>  -)
+                            | :(?<marker>  :)
+                          )
+                           [ ]*
+                            #{ROUND_NAMES_RE}
                             [ ]*  ## ignore trailing spaces (if any)
                             (?:
                                \k<marker>+

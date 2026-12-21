@@ -30,6 +30,23 @@
 
 
 
+
+### note - breaks for now on comma (,) only
+
+--Group A, Matchday 1--
+--Promotion/Relegation, Playoffs--
+--Promotion/Relegation, Finals, Leg 1--
+
+--Promotion/Relegation, Finals - Leg 1--
+--Finals - Leg 1--
+--Finals / Leg 1--
+
+     -- Promotion/Relegation, Finals - Leg 1 --
+     -- Finals - Leg 1 --
+     -- Finals / Leg 1 --
+
+
+
 ## add support for levels later!!
 ##   ▪▪ Leg 1
 ##   ::: Leg 1

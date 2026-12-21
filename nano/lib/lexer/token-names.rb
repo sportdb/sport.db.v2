@@ -1,6 +1,23 @@
 module Nano
 class Lexer
 
+
+  ## note - check "upstream" that home/away team incl. min one alpha char!
+  ##
+  ##  note - exclude double dash e.g. --  using negative lookahead (inside repeat)
+  ##      e.g.  hello--world
+  ##             Matchday--
+  ## was - WORD = %r{  [\p{L}0-9.'&/-]+ }x
+  ##
+  ##  ## note - default is alphanum word (may be or incl. numbers)
+
+  WORD = %r{   (?:
+                     (?!--)
+                   [\p{L}0-9.'&/-]
+                )+
+            }x    ## note - default is alphanum word (may be or incl. numbers)
+
+
 ##
 ##  TEAM (TEAM_NAME)
 ##    e.g.   Arsenal
@@ -9,27 +26,33 @@ class Lexer
 ##           Schalke 04
 ##           etc.
 
+##  LOOKAHEAD
+##    must be followed by space for now
+##     maybe add  [] or @ later  ( e.g  Barcelona@Camp Nou, Barcelona[cancelled] etc.)
+TEAM_LOOKAHEAD = '(?= [ ]|$)'
 
-   ## note - check "upstream" that home/away team incl. min one alpha char!
-  WORD = %r{  [\p{L}0-9.'&/-]+ }x    ## note - default is alphanum word (may be or incl. numbers)
 
   ## note - words break on _v_ or _-_ (VS)
  ##                        _1-1 (SCORE/SCORE_FULL)
-  HOME_RE = %r{ #{WORD}
+  HOME_RE = %r{(?<team>
+                  #{WORD}
                    (?: [ ]  (?!   (?: vs\.?|v|-) [ ]+
                                 | \d+ - \d+)
                         #{WORD}
                    )*
-              }x
+                 #{TEAM_LOOKAHEAD}
+              )}x
 
   ## note - words break on  _-_ (??)
   ##                        _1-1 (SCORE/SCORE_FULL)
-  AWAY_RE =  %r{ #{WORD}
+  AWAY_RE =  %r{(?<team>
+                 #{WORD}
                   (?: [ ]  (?!   - [ ]+
                                | \d+ - \d+)
                         #{WORD}
                    )*
-              }x
+                 #{TEAM_LOOKAHEAD}
+              )}x
 
 
 ## - [ ] add a _build_time() helper here - why? why not?
@@ -39,6 +62,7 @@ class Lexer
 
 ##
 ##  GEO  (GEO_NAME)
+  GEO_LOOKAHEAD = '(?= [ ]|$)'
 
   GEO_NAME_RE = %r{ #{WORD}
                      (?: [ ] #{WORD}
@@ -52,9 +76,36 @@ class Lexer
                              #{GEO_NAME_RE}
                            )*
                          )
+                       #{GEO_LOOKAHEAD}
                     }x
 
 def _build_geo( m )
+             m = m.named_captures.transform_keys(&:to_sym)
+
+             m[:text].split(',').map {|name| name.strip}
+end
+
+
+
+##########
+##  round (names)
+##    e.g.
+##    note - exclude -- e.g.   -- Matchday 1 --
+
+ ROUND_NAME_RE = %r{ #{WORD}
+                     (?: [ ] #{WORD}
+                     )*
+                 }x
+
+  ROUND_NAMES_RE = %r{  (?<text>
+                          #{ROUND_NAME_RE}
+                           (?: [ ]*,[ ]*
+                             #{ROUND_NAME_RE}
+                           )*
+                         )
+                    }x
+
+def _build_round( m )
              m = m.named_captures.transform_keys(&:to_sym)
 
              m[:text].split(',').map {|name| name.strip}
