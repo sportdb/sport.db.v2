@@ -33,7 +33,7 @@ resulting in:
 ```
 
 
-### Paser
+### Parser
 
 ``` ruby
 parser = Nano::Parser.new( "= Premier League\n2026-08-15\nArsenal v Chelsea 2-1\n" )
