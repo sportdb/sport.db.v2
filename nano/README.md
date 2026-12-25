@@ -1,110 +1,69 @@
-## lexer & parser
-
-
-## discuss
-
-- [ ]  keep BLANK lines as dummies (do NOT change/reset date/time state) - why? why not?
-     -   add a hruler `---` (for reseting date/time state)?
-
-- [ ]  add quoted name  e.g. "Yahoo!" or <Yahoo!>
-       - reserve "" for (classic) double quoting - why? why not?
+# fbtxt-nano - football.txt, the nano edition - (reference) lexer, parser & more
 
 
 
+for the football.txt format, the nano edition,
+see the official docu / spec @ <https://openfootball.github.io/spec/nano>
 
-## misc. notes
 
-- maybe require TWO SPACES for inline comments before `#` - why? why not?
-    fit the "TWO SPACE" breaking rule
 
-- auto-convert tabs (with warning) to TWO SPACES
+## Usage
 
-- maybe add hruler (e.g. - or - - -  or  --- or such)
-   that resets inheritance state incl. round (date/time)
-    allow mixture of  - o -  or ooo  such - why? why not?
-     check syntax/rule for  hruler in markdown
+### Lexer
 
-- add magic line comments e.g.
+``` ruby
+lexer = Nano::Lexer.new( "= Premier League\n2026-08-15\nArsenal v Chelsea 2-1\n" )
+lexer.tokenize
 
-```
-#  timezone:  Europe/Paris     -- default timezone
-#  aet: false                  -- no extra time
+pp lexer.tokens
+pp lexer.errors
 ```
 
-- for headings and headers only allow  one or two space indent max!!
--   reserve four spaces and more indent  for match line
-     starting possible with ▪   -- why? why not?
-     or add a  "inherit" char (dash - ??)   e.g.   - ▪
-     or dummy (whitespace) char      e.g.   | ▪    or  ???
-
-
----
-
-Protecting Stateful Context After Errors
-
-Because your format carries state (current_date and current_time) down across lines:
-
- Broken Date Header: If a user types 2026-13-45 (invalid month/day) at column 0,
-  emit an INVALID_DATE error, reset current_date = INVALID and current_time = None,
-  and suppress "missing date" errors on the indented lines directly beneath
-  it so you don't spam 10 cascading errors for one bad header.
-
-
-
-## Lexer for the Nano Football.TXT format
+resulting in:
 
 ```
-# spec: https://openfootball.github.io/spec/nano/
-#
-# Line oriented. The first characters of a line decide what kind of line it is:
-#   #            comment - at line start or after whitespace; stripped up front
-#   = / == / === heading
-#   ▪            round
-#   YYYY-MM-DD   stand-alone date (only if nothing else follows)
-#   otherwise    match line:  date? time? home " v " away score?  geo? status?
-#
-# Token types:
-#   :HEADING  [level, text]  e.g. H1,H2, etc.
-#   :ROUND_HEADER  text
-#   :DATE_HEADER  date
-#
-#   match line tokens:
-#   :DATE  "2025-08-15"
-#   :TIME     "20:00"
-#   :TEAM   name
-#   :VS
-#   :SCORE
-#   :SCORE_FULL    Score struct - the *whole* score (ET, FT, HT, PEN)
-#   :STATUS   text
-#   :GEO  ["Camp Nou", "Barcelona"]
-#   :END
+[#<Nano::Token @col=1, @line=1, @type=:H1, @value="Premier League">,
+ #<Nano::Token @col=1, @line=2, @type=:DATE_HEADER, @value={:y=>2026, :m=>8, :d=>15}>,
+ #<Nano::Token @col=1, @line=3, @type=:TEAM, @value="Arsenal">,
+ #<Nano::Token @col=9, @line=3, @type=:VS, @value=nil>,
+ #<Nano::Token @col=11, @line=3, @type=:TEAM, @value="Chelsea">,
+ #<Nano::Token @col=19, @line=3, @type=:SCORE, @value=[2, 1]>,
+ #<Nano::Token @col=22, @line=3, @type=:END, @value=nil>]
+[]
 ```
 
-##  Parser for the Nano Football.TXT format
+
+### Paser
+
+``` ruby
+parser = Nano::Parser.new( "= Premier League\n2026-08-15\nArsenal v Chelsea 2-1\n" )
+parser.parse
+
+pp parser.title
+pp parser.matches
+pp parser.errors
+```
+
+resulting in:
 
 ```
-# Consumes the token stream of NanoLexer and returns an array of Match structs.
-#
-#   matches, errors = NanoParser.parse_text(txt)
-#
-# or, if you already have tokens:
-#
-#   parser  = NanoParser.new(tokens, lexer_errors: lexer.errors)
-#   matches = parser.parse
-#   parser.errors
-#
-# The parser only relies on tokens responding to #type, #value, #line (duck typing),
-# so it does not need to require the lexer (only parse_text does).
-#
-# Context rules (what a match inherits from the lines above it):
-#   - headings   H1..H6 form a stack; a new Hn drops all deeper headings
-#   - round      the last ROUND_HEADER (reset by any heading or round header change)
-#   - date       the last DATE_HEADER, or the last inline DATE on a match line
-#                (an inline date carries forward to following matches)
-#                reset by any heading or round header
-#   - time       NEVER inherited - only what is on the match line itself
-#
-# Grammar (one line = one statement; the lexer emits :END after each match line):
-#
-#   match :=  DATE? TIME? TEAM VS TEAM (SCORE | SCORE_FULL)? GEO? STATUS? END
+"Premier League"
+[#<struct Nano::Match
+  sects=[],
+  round=nil,
+  date=#<Date: 2026-08-15>,
+  time=nil,
+  team1="Arsenal",
+  team2="Chelsea",
+  score=#<struct Nano::Score result=[2, 1]>,
+  geo=nil,
+  status=nil>]
+[]
 ```
+
+
+
+## Questions? Comments?
+
+Yes, you can. More than welcome.
+See [Help & Support »](https://github.com/openfootball/help)

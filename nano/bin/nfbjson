@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+
+## tip: to test run:
+##   $ ruby bin/nfbjson
+
+
+## quick hack
+##   if available always use latest (local) source version
+$LOAD_PATH.unshift( '/sports/sportdb/sport.db.v2/nano/lib' )
+
+
+require 'fbtxt-nano'
+
+
+  name = ARGV[0] || 'premierleague.txt'
+  fullpath = find_file( name, path: ['/sports/openfootball/spec/samples-nano'])
+  src =  read_text( fullpath )
+
+
+  parser = Nano::Parser.new(src)
+  matches = parser.parse
+
+  puts "title => #{parser.title}"
+  puts "#{matches.size} matches(s):"
+
+  data = matches.as_json
+  pp data
+  ## puts "---"
+  ## puts JSON.pretty_generate( data )
+
+  puts
+  puts "#{parser.errors.size} error(s):"
+  pp parser.errors
+
+  puts "bye"

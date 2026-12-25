@@ -1,0 +1,33 @@
+#!/usr/bin/env ruby
+
+## tip: to test run:
+##   $ ruby bin/nfbtok
+
+
+
+## quick hack
+##   if available always use latest (local) source version
+$LOAD_PATH.unshift( '/sports/sportdb/sport.db.v2/nano/lib' )
+
+require 'fbtxt-nano'
+
+
+name = ARGV[0] || 'test.txt'
+fullpath = find_file( name, path: ['/sports/openfootball/spec/samples-nano'])
+src =  read_text( fullpath )
+
+
+
+lexer = Nano::Lexer.new(src)
+last_line = 1
+lexer.tokenize.each do |t|
+    puts  if last_line != t.line    ## (auto-)add blank line separator
+
+    puts "#{t.line}@#{t.col}  #{t}"
+    last_line = t.line
+end
+
+puts "#{lexer.errors.size} error(s):"
+pp lexer.errors
+
+puts "bye"

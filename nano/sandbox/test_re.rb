@@ -3,7 +3,7 @@
 ##    $ ruby sandbox/test_re.rb
 
 
-require_relative '../lib/lexer'
+require_relative '../lib/nano/lexer'
 
 
 Lexer = Nano::Lexer
