@@ -1,0 +1,38 @@
+
+
+# match header
+Feb 4 2027 20:00 @ England
+Arsenal v Chelsea 2-1 [postponed]
+
+
+# all-in one line
+Feb 4 2027 @ England  Arsenal v Chelsea 2-1
+
+
+# multiline status
+Feb 4 2027 @ England
+Arsenal v Chelsea 2-1 [postponed
+                       due to bad weather]
+
+
+###
+# more tests
+
+# Ordinary match
+Arsenal v Chelsea 2-1
+
+# Inline metadata
+Feb 4 2027 Arsenal v Chelsea 2-1
+# Inline date and geography
+Feb 4 @ England  Arsenal v Chelsea
+
+# Multiline header
+Feb 4 2027 @ England
+Arsenal v Chelsea 2-1
+
+# Ordinary status
+Arsenal v Chelsea 2-1 [postponed]
+
+# Multiline status
+Arsenal v Chelsea 2-1 [postponed
+                        bad weather]
