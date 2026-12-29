@@ -96,6 +96,36 @@ ROUND_HEADER_RE = %r{   \A
 
 
 
+ROUND_DATE_HEADER_RE = %r{
+    \A
+      [ ]*
+
+      ## opening round marker
+      (?:   (?<marker> ▪)
+         | -(?<marker> -)
+      )
+
+      [ ]*
+
+      ## round name(s)
+      #{ROUND_NAMES_RE}
+
+      [ ]*
+
+      ## required trailing round marker
+      \k<marker>+
+
+      ## date must follow the closing marker
+      [ ]+
+
+      ## date
+      #{DATE_RE}
+
+      [ ]*
+    \z
+}x
+
+
 
 START_COMMENT_RE = %r{  \A
                          [ ]* ## optional leading space(s)

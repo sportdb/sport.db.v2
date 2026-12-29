@@ -137,6 +137,11 @@ def tokenize
         lex_heading(line)
         skip_to_eol
 
+      elsif m = ROUND_DATE_HEADER_RE.match(line)
+        emit :ROUND_HEADER, _build_round(m), m.begin(:marker) + 1
+        emit :DATE_HEADER, _build_date(m), m.begin(:date) + 1
+        skip_to_eol
+
       elsif (m = ROUND_HEADER_RE.match(line))
         emit :ROUND_HEADER, _build_round(m), m.begin(:marker)+1
         skip_to_eol
@@ -144,6 +149,7 @@ def tokenize
       elsif (m = DATE_HEADER_RE.match(line))
         emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
         skip_to_eol
+
 
       else
         lex_match

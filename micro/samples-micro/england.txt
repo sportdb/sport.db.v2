@@ -36,3 +36,68 @@ Arsenal v Chelsea 2-1 [postponed]
 # Multiline status
 Arsenal v Chelsea 2-1 [postponed
                         bad weather]
+
+
+###
+#  try
+#   round + date header
+#   round + match (header)
+#
+#  round-section =
+#    ROUND_HEADER
+#    ( DATE_HEADER
+#    | MATCH
+#    )+
+#
+# date-section =
+#    DATE_HEADER
+#    MATCH+
+#
+# match =
+#    [MATCH_HEADER NEWLINE]
+#    MATCH_BODY
+
+
+####
+# 1. Round followed by date header
+
+▪ Round 1 ▪
+Feb 4 2027
+Arsenal v Chelsea 2-1
+
+▪ Round 2 ▪
+Feb 11 2027
+Liverpool v Everton 1-0
+
+####
+# 2. Round followed directly by a match
+
+▪ Round 1 ▪
+Arsenal v Chelsea 2-1
+Liverpool v Everton 1-0
+
+####
+# 3. Round followed by date and match on the same line
+
+▪ Round 1 ▪ Feb 4 2027
+Arsenal v Chelsea 2-1
+
+
+
+###
+##  with match header!!!
+Feb 4   @ Highbury
+Arsenal v Chelsea 2-1
+
+Feb 4 20:00 @ Highbury
+Arsenal v Chelsea 2-1
+
+
+# ▪ Round 1 ▪ Feb 4  @ Highbury
+# Arsenal v Chelsea 2-1
+#
+# ▪ Round 1 ▪ Feb 4  20:00 @ Highbury
+# Arsenal v Chelsea 2-1
+#
+# ▪ Round 1 ▪   @ Highbury
+# Arsenal v Chelsea 2-1
