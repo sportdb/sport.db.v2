@@ -1,0 +1,96 @@
+## see https://www.rsssf.org/tablesa/alg2021.html
+
+= Algeria
+
+== Playoffs
+
+-- Pole Centre-Est   - Jun 24 2022 @ Stade 20 Août 1955, Algiers
+JS Bordj Ménaïel 0-0 JS Djijel  (pen 4-2)
+
+-- Pole Sud-Est   - Jun 26 @ Stade Djilali Bounaama, Boumerdes
+IRB Ouargla  1-0 US Souf
+
+-- Pole Est   - Jun 27 @ Stade du 8 Mai 1945, Setif
+HAMRA Annaba  1-0  US Tébessa
+
+-- Pole Ouest  - Jun 28 @ Stade Ahmed Zabana, Oran
+WA Mostaganem  0-1 GC Mascara
+
+-- Pole Centre-Ouest   - Jun 29 @ Stade Djilali Bounaama, Boumerdes
+ES Sour Ghozlane 0-1 USMM Hadjout
+
+-- Pole Sud-Ouest   - Jun 30 @ Stade Djilali Bounaama, Boumerdes
+MC El Bayadh  3-1 NRB Fenoughil
+
+
+> Promoted : HAMRA Annaba, JS Bordj Ménaïel, USMM Hadjout,
+>            GC Mascara, IRB Ouargla, MC El Bayadh
+
+
+== Misc
+
+##
+## try inline (match) status variants
+
+JS Guir Fg            awd IRM Ben Amar  [awarded 0-3]
+NRC Hattaba Adrar     w/o JS Guir
+USM Tindouf           w/o JS Guir
+JS Guir Fg            w/o MCZ Hinoun
+
+
+
+== Coupe Nationale d'Algerie
+
+=== Regional stage (Last Round)
+ -- Ligue Régionale d'Alger
+  - Nov 29 2021
+JSM Béjaia            2-1 JSB Arbatach          (aet)
+MO Béjaia             1-0 RC Seddouk            (aet)
+USM El Harrach        2-1 CA Kouba
+NA Hussein Dey        2-1 IB Lakhdaria
+RC Kouba              2-1 IB Khemis El Khechna  (aet)
+ES Ben Aknoun         1-0 JS Tixeraïne
+  - Nov 30
+JS Bordj Ménaiel      0-0 JS Hai Djabel         (aet, 6-7 pen)
+JS El Biar            0-0 JS Azazga             (aet, 2-4 pen)
+
+ -- Ligue Régionale de Annaba
+  - Nov 29
+NASRB El Fedjoudj     1-0 US Tébessa            (aet)
+IRB Sidi Amar         1-3 IRB Sedrata
+ES Guelma             1-0 NRB Bouchegouf        (aet)
+  - Nov 30
+US Boukhadra          0-0 USM Annaba (D2)       (aet, 2-4 pen)
+
+
+=== National stage
+ -- 1/32 Finals
+  - Dec 30
+ES Ben Aknoun         0-3 MC Alger
+  - Jan 2 2022
+JS Saoura             2-1 USM Khenchela         (aet)
+  - Jan 3
+USM Bel Abbès         2-1 JS Azazga
+CR Témouchent         3-1 CA Batna
+ES Bouakeul           0-2 CRB Beni Tamou
+USM Blida             0-0 IRB Sedrata           (aet, 4-5)
+ES Guelma             0-2 JS Kabylie
+ES Mostaganem         1-1 WAB Tissemssilt       (aet, 5-4)
+JSM Tiaret            4-0 ES Teniet-El-Abed
+IRB El Kerma          2-1 ASO Chlef
+USM Annaba            2-1 CRB Ain Yakout
+MO Béjaia             2-1 AS Khroub
+JS Hai Djebel         1-0 ORB Oued Fodda
+NRB Touggourt         2-0 RC Bougaa
+MC El Eulma           0-2 ES Sétif
+
+
+-- Final  - Jul 5
+USM Alger             2-0 CR Belouizdad
+
+
+
+== Supercoupe Nationale d'Algerie
+
+- Jan 17 @ Stade Nelson Mandela, Alger
+  MC Alger              1-0 USM Alger

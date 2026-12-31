@@ -152,7 +152,7 @@ def tokenize
 
 
       else
-        lex_match
+         lex_match
 
         ## consume remaining physical line ending
         scan_newline
@@ -211,6 +211,20 @@ def lex_match
 
   skip_spaces
 
+  ## add hacky round prefix/shortcut
+  ##  for now MUST always be followed by date really
+  col = current_col
+  if @ss.scan( ROUND_PREFIX_RE )
+     emit :ROUND_HEADER, _build_round(@ss), col
+     skip_spaces
+  else
+     ## allow/eat-up leading (optional) date header marker
+     ##  e.g. - Jan 17 @ Stade Nelson Mandela, Alger
+     ##           MC Alger             v USM Alger
+      @ss.skip( DATE_HEADER_MARKER_RE )
+  end
+
+
   ## DATE
   col = current_col
   if @ss.scan(DATE_RE)
@@ -227,11 +241,14 @@ def lex_match
     skip_spaces
   end
 
-  ## GEO (header geography)
+
+  ## GEO (leading geography)
+  ##
+  ## note - only date & time start header
+  ##           leading geo on its own must be same line as match block (team v team)
   col = current_col
   if @ss.scan(GEO_NAMES_RE)
     emit :GEO, _build_geo(@ss), col
-    has_header = true
     skip_spaces
   end
 

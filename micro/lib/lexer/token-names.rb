@@ -11,11 +11,13 @@ class Lexer
   ##
   ##  ## note - default is alphanum word (may be or incl. numbers)
 
-  WORD = %r{   (?:
+  WORD = %r{
+                (?:
                      (?!--)
                    [\p{L}0-9.'&/-]
                 )+
             }x    ## note - default is alphanum word (may be or incl. numbers)
+
 
 
 ##
@@ -32,9 +34,18 @@ class Lexer
 TEAM_LOOKAHEAD = '(?= [ ]|$)'
 
 
+
+  ##
+  ## todo/fix - merge HOME_RE and AWAY_RE into on TEAM_RE - why? why not?
+
+  ##  special rules
+  ##   - CANNOT start with dash (-)   e.g. - or -a etc.
+  ##                  or   dot (.)    e.g. . or .a
+  ##
   ## note - words break on _v_ or _-_ (VS)
  ##                        _1-1 (SCORE/SCORE_FULL)
   HOME_RE = %r{(?<team>
+                  (?! [.-])
                   #{WORD}
                    (?: [ ]  (?!   (?: vs\.?|v|-) [ ]+
                                 | \d+ - \d+)
@@ -46,7 +57,8 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   ## note - words break on  _-_ (??)
   ##                        _1-1 (SCORE/SCORE_FULL)
   AWAY_RE =  %r{(?<team>
-                 #{WORD}
+                 (?! [.-])
+                  #{WORD}
                   (?: [ ]  (?!   - [ ]+
                                | \d+ - \d+)
                         #{WORD}

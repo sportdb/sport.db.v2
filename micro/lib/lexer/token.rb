@@ -66,15 +66,14 @@ HEADING_RE = %r{   \A
 
 ROUND_HEADER_RE = %r{   \A
                            [ ]*   ## ignore leading spaces (if any)
-                         (?:   (?<marker>  ▪)
+                          (    (?<marker>  ▪)
                             | -(?<marker>  -)
                           )
                            [ ]*
                             #{ROUND_NAMES_RE}
                             [ ]*  ## ignore trailing spaces (if any)
-                            (?:
-                               \k<marker>+
-                               [ ]*
+                            (
+                               \k<marker>+ [ ]*
                             )?
                           \z
                        }x
@@ -88,32 +87,47 @@ ROUND_HEADER_RE = %r{   \A
  DATE_HEADER_RE = %r{ \A
                          [ ]*
                             ## note - date header allows optional leading dash (-)
-                           (?:  -[ ]+  )?
+                           (  - [ ]+  )?
                            #{DATE_RE}
                          [ ]*  ## ignore trailing spaces (if any)
                       \z
                       }x
 
+ ## note - eats-up trailing whitespaces!!
+ DATE_HEADER_MARKER_RE = %r{
+                             - [ ]+
+                             (?= #{DATE_RE})
+                          }x
 
+
+
+
+## opening round marker (unicode or ascii-style)
+##   note - using conditional syntax e.g. (?(<name>)yes|no)
 
 ROUND_DATE_HEADER_RE = %r{
     \A
       [ ]*
 
-      ## opening round marker
-      (?:   (?<marker> ▪)
-         | -(?<marker> -)
-      )
+       (  (?<dash> -(?<marker> -))
+                 | (?<marker> ▪)
+       )
 
       [ ]*
 
       ## round name(s)
       #{ROUND_NAMES_RE}
 
-      [ ]*
+      ## note - ascii-style requires two spaces!!! keep why? why not?
+      ##  e.g. allow or break on
+      ##       -- Pole Sud-Est - Jun 26
+      ##       -- Pole Sud-Est- Jun 26
+
+      (?(<dash>)    [ ]{2,}
+                  | [ ]* )
 
       ## required trailing round marker
-      \k<marker>+
+      \k<marker>
 
       ## date must follow the closing marker
       [ ]+
@@ -124,6 +138,42 @@ ROUND_DATE_HEADER_RE = %r{
       [ ]*
     \z
 }x
+
+
+
+## note - only followed by date (plus more) allowed for now
+ROUND_PREFIX_RE = %r{
+
+       (  (?<dash> -(?<marker> -))
+                 | (?<marker> ▪)
+       )
+
+      [ ]*
+
+      ## round name(s)
+      #{ROUND_NAMES_RE}
+
+      ## note - ascii-style requires two spaces!!! keep why? why not?
+      ##  e.g. allow or break on
+      ##       -- Pole Sud-Est - Jun 26
+      ##       -- Pole Sud-Est- Jun 26
+
+      (?(<dash>)    [ ]{2,}
+                  | [ ]* )
+
+      ## required trailing round marker
+      \k<marker>
+
+      ## date must follow the closing marker
+      ## date lookahead
+      (?=  [ ]+
+           #{DATE_RE}
+           [ ]+
+           [^ \n]      ## plus one non-space minimum
+      )
+}x
+
+
 
 
 

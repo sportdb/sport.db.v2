@@ -1,0 +1,61 @@
+#####
+## round header + date header
+
+
+▪ Pole Centre-Est ▪ Jun 24 2022
+▪ Pole Centre-Est ▪  Jun 24 2022
+   ▪ Pole Centre-Est ▪  Jun 24 2022
+
+▪Pole Sud-Est▪ Jun 26
+▪Pole Sud-Est▪▪▪ Jun 26      ## !!! ERROR - single (trailing) marker only required for cont.
+
+
+-- Pole Centre-Est  - Jun 24 2022   ## note - two-spaces required for now!!
+  -- Pole Centre-Est  - Jun 24 2022
+
+-- Pole Sud-Est - Jun 26      ## note - valid round header only!!!
+-- Pole Sud-Est- Jun 26       ## note - valid round header only!!!
+-- Pole Sud-Est ---- Jun 26   ## !!! ERROR -  single (trailing) marker only required for cont.
+
+
+
+####
+# round header + match (header)
+
+-- Pole Est   - Jun 27 @ Stade du 8 Mai 1945, Setif
+HAMRA Annaba  v  US Tébessa
+
+-- Pole Est   - Jun 27 @ Stade du 8 Mai 1945
+HAMRA Annaba  v  US Tébessa
+
+
+-- Pole Est   - Jun 27 @ Stade du 8 Mai 1945  HAMRA Annaba  v  US Tébessa
+-- Pole Est   - Jun 27   HAMRA Annaba  v  US Tébessa  @ Stade du 8 Mai 1945
+
+
+▪Pole Est▪    Jun 27 @ Stade du 8 Mai 1945, Setif
+HAMRA Annaba  v  US Tébessa
+
+
+#####
+## !!! ERROR - round header (shortcut) continuation MUST be a (valid) date
+▪Pole Est▪    @ Stade du 8 Mai 1945, Setif
+HAMRA Annaba  v  US Tébessa
+
+
+
+
+== Supercoupe Nationale d'Algerie
+
+## allow optional leading date header marker for match header - why? why not?
+- Jan 17 @ Stade Nelson Mandela, Alger
+  MC Alger             v USM Alger
+
+Jan 17 @ Stade Nelson Mandela, Alger
+  MC Alger             v USM Alger
+
+Jan 17  MC Alger v USM Alger @ Stade Nelson Mandela, Alger
+
+
+## todo/check - require match header with breaking newline - why? why not?
+- Jan 17  MC Alger v USM Alger @ Stade Nelson Mandela, Alger
