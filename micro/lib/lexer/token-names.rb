@@ -43,11 +43,17 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   ##                  or   dot (.)    e.g. . or .a
   ##
   ## note - words break on _v_ or _-_ (VS)
- ##                        _1-1 (SCORE/SCORE_FULL)
+  ##                        _1-1 (SCORE/SCORE_FULL)
+  ##   note - protect for inline (match) status
   HOME_RE = %r{(?<team>
                   (?! [.-])
                   #{WORD}
-                   (?: [ ]  (?!   (?: vs\.?|v|-) [ ]+
+                   (?: [ ]  (?!   (   vs\.?|v
+                                    | -
+                                    | w/o
+                                    | awd\.?
+                                   )
+                                   [ ]+
                                 | \d+ - \d+)
                         #{WORD}
                    )*

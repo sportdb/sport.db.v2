@@ -23,8 +23,8 @@ ES Sour Ghozlane 0-1 USMM Hadjout
 MC El Bayadh  3-1 NRB Fenoughil
 
 
-> Promoted : HAMRA Annaba, JS Bordj Ménaïel, USMM Hadjout,
->            GC Mascara, IRB Ouargla, MC El Bayadh
+# > Promoted : HAMRA Annaba, JS Bordj Ménaïel, USMM Hadjout,
+# >            GC Mascara, IRB Ouargla, MC El Bayadh
 
 
 == Misc
@@ -60,7 +60,8 @@ NASRB El Fedjoudj     1-0 US Tébessa            (aet)
 IRB Sidi Amar         1-3 IRB Sedrata
 ES Guelma             1-0 NRB Bouchegouf        (aet)
   - Nov 30
-US Boukhadra          0-0 USM Annaba (D2)       (aet, 2-4 pen)
+## US Boukhadra          0-0 USM Annaba (D2)       (aet, 2-4 pen)
+US Boukhadra          0-0 USM Annaba        (aet, 2-4 pen)
 
 
 === National stage

@@ -273,11 +273,23 @@ def lex_match
           col: col)
   end
 
+
   ## VS
   col = current_col
 
+  ## check inline match status (e.g. w/o, awd. etc.)
+  ##  or inline score
+  status = nil
+  score  = nil
+
   if @ss.scan(VS_RE)
     emit :VS, nil, col
+    skip_spaces
+  elsif status=@ss.scan(INLINE_STATUS_RE)
+    emit :INLINE_STATUS, @ss[:text], col
+    skip_spaces
+  elsif score=@ss.scan(SCORE_RE)
+    emit :SCORE, _build_score(@ss), col
     skip_spaces
   else
     fail!("expected 'v' in match",
@@ -304,13 +316,22 @@ def lex_match
   ## SCORE
   col = current_col
 
-  if @ss.scan(SCORE_FULL_RE)
-    emit :SCORE_FULL, _build_score_full(@ss), col
-    skip_spaces
-
-  elsif @ss.scan(SCORE_RE)
-    emit :SCORE, _build_score(@ss), col
-    skip_spaces
+  if score   ## has inline score (check for opt SCORE_FULLER_MORE)
+      if @ss.scan(SCORE_FULLER_MORE_RE)
+        emit :SCORE_FULLER_MORE, _build_score_fuller_more(@ss), col
+        skip_spaces
+      end
+  elsif status
+     ## inline (match) status
+     ##   no more score expected!!!
+  else
+    if @ss.scan(SCORE_FULL_RE)
+      emit :SCORE_FULL, _build_score_full(@ss), col
+      skip_spaces
+    elsif @ss.scan(SCORE_RE)
+      emit :SCORE, _build_score(@ss), col
+      skip_spaces
+    end
   end
 
   ## GEO (trailing geography)
@@ -339,7 +360,7 @@ def lex_match
     emit :END, nil, current_col
   else
     fail!(
-      "unexpected rest #{@ss.rest.inspect} in match",
+      "unexpected rest >#{@ss.check(/[^\r\n]*/)}< in match",
       line: @lineno,
       col: current_col
     )

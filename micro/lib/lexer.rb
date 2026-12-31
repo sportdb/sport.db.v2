@@ -15,5 +15,6 @@ require_relative 'lexer/token-date'
 require_relative 'lexer/token-score'
 require_relative 'lexer/token-names'
 require_relative 'lexer/token'
+require_relative 'lexer/token-round'
 
 require_relative 'lexer/lexer'

@@ -1,0 +1,30 @@
+
+= Algeria
+
+-- Pole Centre-Est   - Jun 24 2022 @ Stade 20 Août 1955, Algiers
+JS Bordj Ménaïel 0-0 JS Djijel  (pen 4-2)
+
+-- Pole Sud-Est   - Jun 26 @ Stade Djilali Bounaama, Boumerdes
+IRB Ouargla  1-0 US Souf
+
+
+ -- Ligue Régionale d'Alger
+  - Nov 29 2021
+JSM Béjaia            2-1 JSB Arbatach          (aet)
+MO Béjaia             1-0 RC Seddouk            (aet)
+USM El Harrach        2-1 CA Kouba
+NA Hussein Dey        2-1 IB Lakhdaria
+RC Kouba              2-1 IB Khemis El Khechna  (aet)
+ES Ben Aknoun         1-0 JS Tixeraïne
+  - Nov 30
+JS Bordj Ménaiel      0-0 JS Hai Djabel         (aet, 6-7 pen)
+JS El Biar            0-0 JS Azazga             (aet, 2-4 pen)
+
+
+
+## support w/o pen shortcut - why? why not?
+ -- 1/32 Finals
+  - Jan 3
+USM Blida             0-0 IRB Sedrata           (aet, 4-5)
+ES Guelma             0-2 JS Kabylie
+ES Mostaganem         1-1 WAB Tissemssilt       (aet, 5-4)

@@ -1,0 +1,17 @@
+
+## try inline (match) status variants
+
+JS Guir Fg            awd IRM Ben Amar  [awarded 0-3]
+
+NRC Hattaba Adrar     w/o JS Guir
+USM Tindouf           w/o JS Guir
+JS Guir Fg            w/o MCZ Hinoun
+
+
+
+JS Guir Fg awd IRM Ben Amar  [awarded 0-3]
+JS Guir Fg awd. IRM Ben Amar
+
+NRC Hattaba Adrar w/o JS Guir
+USM Tindouf w/o JS Guir
+JS Guir Fg w/o MCZ Hinoun
