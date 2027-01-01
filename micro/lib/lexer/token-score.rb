@@ -16,11 +16,11 @@ SCORE_LOOKAHEAD = '(?= [ ]|$)'
  #   note - add (unicode) word boundary (not followed by alphanum!)
  #             e.g. will not match penny etc.
  P_EN  =  %r{
-               (?:
-                 (?: (?: on [ ])?
-                          pens
-                        | pen\.?)
-                   | p\.? )
+                 (?:  (?: (?: on [ ])?
+                          (?: pens | pen\.? )
+                       )
+                     | p\.?
+                 )
                  (?! \p{Word})
              }x
 

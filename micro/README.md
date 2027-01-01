@@ -1,6 +1,15 @@
 # football.txt, the micro edition
 
 
+move to "upstream" nano football.txt !!
+- [ ] more date variants (e.g.  24/12) etc.
+- [ ] add opt "code" (AUT) in team name
+- [ ] optional date header marker
+- [ ] add opt paren_name to geo name
+
+
+
+
 what gets added to the nano edtion?
 
 - [ ] timezones

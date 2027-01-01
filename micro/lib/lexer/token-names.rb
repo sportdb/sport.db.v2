@@ -19,6 +19,28 @@ class Lexer
             }x    ## note - default is alphanum word (may be or incl. numbers)
 
 
+## note - keep paren codes & words out-of-word for now
+##           e.g. (AUT)
+##                (Miami Gardens)
+
+## e.g. (AUT) or (Aut)
+##   note - must start with uppercase (unicode) letter
+##     todo - allow follow-up digits e.g. (U21) or (D2) or ?? - why? why not?
+##   or alternate syntax e.g.  Rapid, AUT or Rapid | AUT or??
+PAREN_CODE =  %r{  \(
+                         \p{Lu} [\p{L}0-9]*
+                      \)
+                  }x
+##
+## or use word or simply [^()\n] or such that eats up (almost) everything?
+PAREN_NAME  =   %r{   \(
+                             #{WORD}
+                             (?: [ ] #{WORD} )*
+                          \)
+                      }x
+
+
+
 
 ##
 ##  TEAM (TEAM_NAME)
@@ -38,13 +60,6 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   ##
   ## todo/fix - merge HOME_RE and AWAY_RE into on TEAM_RE - why? why not?
 
-
-  ## e.g. (AUT) or (Aut)
-  ##   note - must start with uppercase (unicode) letter
-  ##     todo - allow follow-up digits e.g. (U21) or (D2) or ?? - why? why not?
-  ##   or alternate syntax e.g.  Rapid, AUT or Rapid | AUT or??
-  PAREN_CODE =  '\( \p{Lu} [\p{L}0-9]*  \)'
-  OPT_PAREN_CODE = "( [ ] #{PAREN_CODE} )?"
 
 
   ##  special rules
@@ -66,7 +81,7 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
                                 | \d+ - \d+)
                         #{WORD}
                    )*
-                 #{OPT_PAREN_CODE}
+                   ( [ ] #{PAREN_CODE})?
                  #{TEAM_LOOKAHEAD}
               )}x
 
@@ -79,7 +94,7 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
                                | \d+ - \d+)
                         #{WORD}
                    )*
-                 #{OPT_PAREN_CODE}
+                   ( [ ] #{PAREN_CODE})?
                  #{TEAM_LOOKAHEAD}
               )}x
 
@@ -88,13 +103,14 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
 
 
 
-
 ##
 ##  GEO  (GEO_NAME)
   GEO_LOOKAHEAD = '(?= [ ]|$)'
 
   GEO_NAME_RE = %r{ #{WORD}
-                     (?: [ ] #{WORD}
+                     (?:  [ ] (?:   #{WORD}
+                                  | #{PAREN_NAME}
+                               )
                      )*
                  }x
 
