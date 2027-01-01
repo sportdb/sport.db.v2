@@ -29,8 +29,6 @@ HAMRA Annaba  v  US Tébessa
 HAMRA Annaba  v  US Tébessa
 
 
--- Pole Est   - Jun 27 @ Stade du 8 Mai 1945  HAMRA Annaba  v  US Tébessa
--- Pole Est   - Jun 27   HAMRA Annaba  v  US Tébessa  @ Stade du 8 Mai 1945
 
 
 ▪Pole Est▪    Jun 27 @ Stade du 8 Mai 1945, Setif
@@ -59,3 +57,7 @@ Jan 17  MC Alger v USM Alger @ Stade Nelson Mandela, Alger
 
 ## todo/check - require match header with breaking newline - why? why not?
 - Jan 17  MC Alger v USM Alger @ Stade Nelson Mandela, Alger
+
+
+-- Pole Est   - Jun 27 @ Stade du 8 Mai 1945  HAMRA Annaba  v  US Tébessa
+-- Pole Est   - Jun 27   HAMRA Annaba  v  US Tébessa  @ Stade du 8 Mai 1945

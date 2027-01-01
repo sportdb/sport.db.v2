@@ -1,0 +1,13 @@
+
+Feb 4  @ Highbury  Arsenal v Chelsea
+Feb 4   Arsenal v Chelsea  @ Highbury
+Feb 4  @ Highbury
+ Arsenal v Chelsea
+- Feb 4  @ Highbury
+ Arsenal v Chelsea
+
+
+
+## error after match header (line for now off by one in error tracking!)
+Feb 4  @ Highbury
+ Arsenal  Chelsea

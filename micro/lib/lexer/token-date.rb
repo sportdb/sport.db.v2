@@ -87,15 +87,42 @@ DATE_III_RE = %r{
 
 
 
+####################
+### 04/03/2026  or 4/3/2026
+##   04/03      or 4/3
+##  Fr 4/3  or Fr  4/3
+DATE_IIIII_RE = %r{
+(?<date>
+     ## optional day name
+     ((?<day_name>#{DAY_NAMES})
+          ( [ ]+)
+     )?
+
+   (?<day>\d{1,2})
+       /
+   (?<month>\d{1,2})
+
+   ## optional year 2025 (yyyy)
+   (
+     / (?<year>\d{4})
+   )?
+   #{DATE_LOOKAHEAD}
+)
+}ix
+
+
+
+
+
 #############################################
 # map tables
 #  note: order matters; first come-first matched/served
 DATE_RE = Regexp.union(
    DATE_I_RE,
    DATE_II_RE,
-   DATE_III_RE    ## e.g. 1973-08-14
+   DATE_III_RE,    ## e.g. 1973-08-14
+   DATE_IIIII_RE  ## e.g.  or 4/3
 )
-
 
 
 

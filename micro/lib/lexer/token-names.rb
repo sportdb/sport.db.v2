@@ -38,6 +38,15 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   ##
   ## todo/fix - merge HOME_RE and AWAY_RE into on TEAM_RE - why? why not?
 
+
+  ## e.g. (AUT) or (Aut)
+  ##   note - must start with uppercase (unicode) letter
+  ##     todo - allow follow-up digits e.g. (U21) or (D2) or ?? - why? why not?
+  ##   or alternate syntax e.g.  Rapid, AUT or Rapid | AUT or??
+  PAREN_CODE =  '\( \p{Lu} [\p{L}0-9]*  \)'
+  OPT_PAREN_CODE = "( [ ] #{PAREN_CODE} )?"
+
+
   ##  special rules
   ##   - CANNOT start with dash (-)   e.g. - or -a etc.
   ##                  or   dot (.)    e.g. . or .a
@@ -48,7 +57,7 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   HOME_RE = %r{(?<team>
                   (?! [.-])
                   #{WORD}
-                   (?: [ ]  (?!   (   vs\.?|v
+                   ([ ]  (?!   (   vs\.?|v
                                     | -
                                     | w/o
                                     | awd\.?
@@ -57,6 +66,7 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
                                 | \d+ - \d+)
                         #{WORD}
                    )*
+                 #{OPT_PAREN_CODE}
                  #{TEAM_LOOKAHEAD}
               )}x
 
@@ -65,10 +75,11 @@ TEAM_LOOKAHEAD = '(?= [ ]|$)'
   AWAY_RE =  %r{(?<team>
                  (?! [.-])
                   #{WORD}
-                  (?: [ ]  (?!   - [ ]+
+                  ([ ]  (?!   - [ ]+
                                | \d+ - \d+)
                         #{WORD}
                    )*
+                 #{OPT_PAREN_CODE}
                  #{TEAM_LOOKAHEAD}
               )}x
 

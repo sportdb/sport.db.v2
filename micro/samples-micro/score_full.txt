@@ -1,0 +1,21 @@
+
+##
+## try "inline" SCORE_FULL
+
+SV Lafnitz            3-1      USV Scheiblingkirchen-Warth
+
+SV Tilmitsch          1-2 a.e.t.          SKN St. Pölten
+SV Tilmitsch          1-2aet      SKN St. Pölten
+SV Tilmitsch          1-2a.e.t SKN St. Pölten
+
+SV Horn               1-1 a.e.t., 2-4 pen.  Floridsdorfer AC Wien
+FCM Traiskirchen      4-0        SVG Bleiburg
+Union Gurten          1-3 a.e.t.  FC Blau-Weiß Linz
+DSV Leoben            0-6 ASK Voitsberg
+SV Seekirchen 1945    0-3 SK Sturm Graz
+SV Wals-Grünau         1-5 SV Austria Salzburg
+SR Donaufeld Wien      0-4 GAK 1902
+FC Lustenau 07         1-4 FC Kitzbühel
+
+Union Dietach          3-3 aet, 5-6 pen  SK Bischofshofen
+Union Dietach          3-3aet, 5-6p  SK Bischofshofen

@@ -51,7 +51,18 @@ end
 ## helpers
 
 def preproc(txt)
-  txt.gsub(/[^\r\n]+/) do |line|
+
+
+## - [ ]  unify newlines  to universal \n
+## - [ ]  warn about tabs  (replace with two spaces - note - break col tracking (off by one for every tab!!))
+##
+##  - [ ] ascii-fy/unsmart (single) quotes (')
+##  - [ ] ascci-fy/unsmark  dashes (-)
+##  - [ ] change non-breaking space to plain space
+##  - [ ] check for (remove) leading bom ???
+
+
+  txt.gsub(/[^\n]+/) do |line|
     next line if line.match?(START_COMMENT_RE)
 
     line.sub(/\#.*\z/) do |comment|
@@ -72,7 +83,7 @@ end
 
 
 def scan_newline
-  if @ss.scan(/\r?\n/)
+  if @ss.scan(/\n/)
     @lineno += 1
     @line_start = @ss.charpos
     true
@@ -92,16 +103,11 @@ def advance_position(str)
 end
 
 
+## or  change name to  skip_line?
 def skip_to_eol
-  @ss.skip(/[^\r\n]*/)
+  @ss.skip(/[^\n]*/)
   scan_newline
 end
-
-
-# def skip_line
-#  @ss.skip(/[^\r\n]*/)
-#  @ss.scan(/\r?\n/)
-# end
 
 
 
@@ -109,7 +115,16 @@ def tokenize
   @tokens = []
   @errors = []
 
-  txt = preproc(@txt)
+  ## note - always use/require universal newlines (\n) in text!!
+  ##          (old legacy mac) \r     => \n
+  ##          (windows)        \r\n   => \n
+  txt = @txt.gsub(/\r\n?/, "\n")
+
+  ## keep an array of (original) lines for error tracking
+  ##   note - chomp (trailing newline \n)
+  lines = txt.lines(chomp: true)
+
+  txt = preproc( txt )
 
   @ss = StringScanner.new(txt, fixed_anchor: true)
 
@@ -120,7 +135,7 @@ def tokenize
     @pending = []
 
     ## peek at current physical line
-    line = @ss.check(/[^\r\n]*/).to_s
+    line = @ss.check(/[^\n]*/).to_s
 
     ## skip full-line comments
     if line.match?(START_COMMENT_RE)
@@ -150,12 +165,12 @@ def tokenize
         emit :DATE_HEADER, _build_date(m), m.begin(:date)+1
         skip_to_eol
 
+      elsif (m = YEAR_HEADER_RE.match(line))
+        emit :YEAR_HEADER, m[:year].to_i(10), m.begin(:year)+1
+        skip_to_eol
 
       else
          lex_match
-
-        ## consume remaining physical line ending
-        scan_newline
       end
 
       @tokens.concat(@pending)
@@ -166,7 +181,7 @@ def tokenize
       ## discard partial tokens for this logical match
       @tokens << Token.new(
         :ERROR,
-        value: line,
+        value: lines[ex.line-1],
         line: ex.line,
         col: ex.col
       )
@@ -206,8 +221,9 @@ def _alpha?( str )  str.match?( /\p{L}/ );  end
 
 
 
-def lex_match
+def lex_match_meta  ## (before match) metadata
   has_header = false
+  require_newline = false
 
   skip_spaces
 
@@ -217,11 +233,14 @@ def lex_match
   if @ss.scan( ROUND_PREFIX_RE )
      emit :ROUND_HEADER, _build_round(@ss), col
      skip_spaces
+     require_newline = true
   else
      ## allow/eat-up leading (optional) date header marker
      ##  e.g. - Jan 17 @ Stade Nelson Mandela, Alger
      ##           MC Alger             v USM Alger
-      @ss.skip( DATE_HEADER_MARKER_RE )
+    if @ss.skip( DATE_HEADER_MARKER_RE )
+       require_newline = true
+    end
   end
 
 
@@ -252,22 +271,33 @@ def lex_match
     skip_spaces
   end
 
+
   ## Optional newline between match header and teams
-  if has_header && scan_newline
-    skip_spaces
+  if has_header
+     col = current_col
+     has_newline = scan_newline
+     if require_newline && !has_newline
+       fail!("expected (breaking) newline in match header",
+               line: @lineno,
+              col: col)
+     end
+     skip_spaces
   end
+end
+
+
+def lex_match
+
+  lex_match_meta
 
   ## HOME TEAM
   col = current_col
-  pos = @ss.pos
-
   home = @ss.scan(HOME_RE)
 
   if home && _alpha?(home)
     emit :TEAM, home, col
     skip_spaces
   else
-    @ss.pos = pos
     fail!("expected <home team> in match",
           line: @lineno,
           col: col)
@@ -281,6 +311,7 @@ def lex_match
   ##  or inline score
   status = nil
   score  = nil
+  score_full = nil
 
   if @ss.scan(VS_RE)
     emit :VS, nil, col
@@ -288,10 +319,14 @@ def lex_match
   elsif status=@ss.scan(INLINE_STATUS_RE)
     emit :INLINE_STATUS, @ss[:text], col
     skip_spaces
+  elsif score_full=@ss.scan(SCORE_FULL_RE)
+    emit :SCORE_FULL, _build_score_full(@ss), col
+    skip_spaces
   elsif score=@ss.scan(SCORE_RE)
     emit :SCORE, _build_score(@ss), col
     skip_spaces
   else
+     ## change 'v' to more generic <team_sep> or such - why? why not?
     fail!("expected 'v' in match",
           line: @lineno,
           col: col)
@@ -299,31 +334,29 @@ def lex_match
 
   ## AWAY TEAM
   col = current_col
-  pos = @ss.pos
-
   away = @ss.scan(AWAY_RE)
 
   if away && _alpha?(away)
     emit :TEAM, away, col
     skip_spaces
   else
-    @ss.pos = pos
     fail!("expected <away team> in match",
           line: @lineno,
           col: col)
   end
 
-  ## SCORE
+
+
   col = current_col
 
-  if score   ## has inline score (check for opt SCORE_FULLER_MORE)
+  if status || score_full
+     ## inline (match) status  or (inline) score full found
+     ##   no more score expected!!!
+  elsif score  ## has inline score (check for opt SCORE_FULLER_MORE)
       if @ss.scan(SCORE_FULLER_MORE_RE)
         emit :SCORE_FULLER_MORE, _build_score_fuller_more(@ss), col
         skip_spaces
       end
-  elsif status
-     ## inline (match) status
-     ##   no more score expected!!!
   else
     if @ss.scan(SCORE_FULL_RE)
       emit :SCORE_FULL, _build_score_full(@ss), col
@@ -342,7 +375,7 @@ def lex_match
     skip_spaces
   end
 
-  ## STATUS (may contain newlines!)
+  ## STATUS (note - may contain newlines!)
   col = current_col
   status_line = @lineno
 
@@ -355,12 +388,14 @@ def lex_match
     skip_spaces
   end
 
+
   ## END OF LOGICAL MATCH
-  if @ss.check(/\r?\n|\z/)
+  if @ss.check(/\n|\z/)
     emit :END, nil, current_col
+    scan_newline    ## consume remaining physical line ending
   else
     fail!(
-      "unexpected rest >#{@ss.check(/[^\r\n]*/)}< in match",
+      "unexpected rest >#{@ss.check(/[^\n]*/)}< in match",
       line: @lineno,
       col: current_col
     )

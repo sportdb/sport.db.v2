@@ -36,6 +36,15 @@ HEADING_RE = %r{   \A
 ##   e.g.  -  Feb 4
 ##    note -  optional leading spaces allowed; and space between dash and date required
 
+
+  YEAR_HEADER_RE = %r{ \A
+                         [ ]*
+                          (  - [ ]+  )?
+                          (?<year> \d{4})
+                         [ ]*  ## ignore trailing spaces (if any)
+                       \z
+                      }x
+
  DATE_HEADER_RE = %r{ \A
                          [ ]*
                            (  - [ ]+  )?
